@@ -34,6 +34,41 @@ try {
   await page.getByRole('button', { name: 'Ann Example', exact: true }).waitFor();
   check('no CSP violation when the page is shown', violations.length === 0, violations.join(' | '));
 
+  // Settings controls.
+  const knob = () =>
+    page
+      .getByRole('switch', { name: 'Sound for incoming calls' })
+      .evaluate((element) => getComputedStyle(element, '::after').transform);
+  const knobOn = await knob();
+  await page.getByText('Sound for incoming calls').click();
+  await page.waitForTimeout(300); // The knob moves in 0.15 s.
+  const knobOff = await knob();
+  check(
+    'the switch follows its label, and its knob moves',
+    knobOn !== 'none' &&
+      knobOff === 'none' &&
+      !(await page.getByRole('switch', { name: 'Sound for incoming calls' }).isChecked()),
+    `${knobOn} / ${knobOff}`,
+  );
+  const signOut = page.getByRole('button', { name: 'Sign out', exact: true });
+  await signOut.click();
+  const triggerShown = await page
+    .locator('button[hidden]', { hasText: 'Sign out' })
+    .evaluate((element) => getComputedStyle(element).display);
+  check('a hidden button is not shown', triggerShown === 'none', triggerShown);
+  const keepFocus = await page.evaluate(() => document.activeElement?.textContent);
+  await page.keyboard.press('Escape');
+  const backFocus = await page.evaluate(() => document.activeElement?.textContent);
+  check(
+    'an inline question starts on Cancel and gives the focus back',
+    keepFocus === 'Cancel' && backFocus === 'Sign out',
+    `${keepFocus} / ${backFocus}`,
+  );
+  const chip = await page
+    .getByRole('button', { name: 'Missed 2' })
+    .evaluate((element) => getComputedStyle(element).borderTopStyle);
+  check('a filter chip keeps its border without a reset of the host', chip === 'solid', chip);
+
   // The host's rules stay the host's; the components keep their own look.
   const hostButton = await page.getByTestId('host-button').evaluate((element) => {
     const style = getComputedStyle(element);

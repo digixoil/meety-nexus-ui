@@ -26,3 +26,32 @@ export function Hint({ icon, children }: { icon?: ReactNode; children: ReactNode
     </p>
   );
 }
+
+/**
+ * A notice above a page. `danger` for a problem that lasts, such as a lost connection; `info` for
+ * something to do. Actions can be given as children beside the text.
+ */
+export function Banner({
+  tone = 'danger',
+  label,
+  children,
+}: {
+  tone?: 'danger' | 'info';
+  /** Makes it a named group, for a banner with its own actions. */
+  label?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role={label ? 'group' : undefined}
+      aria-label={label}
+      className={
+        tone === 'danger'
+          ? 'mn:flex mn:flex-wrap mn:items-center mn:gap-10 mn:rounded-sm mn:bg-danger-soft mn:px-12 mn:py-10 mn:text-sm mn:text-danger mn:[&>p]:m-0 mn:[&>p]:flex-1'
+          : 'mn:flex mn:flex-wrap mn:items-center mn:gap-10 mn:rounded-sm mn:bg-selected mn:px-12 mn:py-10 mn:text-sm mn:text-text mn:[&>p]:m-0 mn:[&>p]:flex-1'
+      }
+    >
+      {children}
+    </div>
+  );
+}

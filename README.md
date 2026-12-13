@@ -70,12 +70,17 @@ scope to adjust them:
 | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | `AppShell`, `TopBar`, `NavRail`, `NavItem` | Bar at the top, navigation at the side (at the bottom on phones), content that alone scrolls |
 | `SplitView`                                | A list beside its details; on phones one of them                                             |
-| `Button`, `IconButton`                     | Text and icon buttons; `type="button"` unless set                                            |
+| `Button`, `ButtonLink`, `IconButton`       | Text and icon buttons; `type="button"` unless set; a link that looks like a button           |
 | `SearchField`                              | A labelled search box with an optional key hint                                              |
 | `Avatar`                                   | Initials in a tile; `initials()` and `toneOf()` are exported                                 |
 | `PersonList`, `PersonRow`, `ListHeader`    | A list of people with a select button and actions                                            |
 | `ErrorMessage`, `EmptyState`, `Hint`       | Problems, empty lists, small notes                                                           |
 | `ConfirmDialog`                            | Asks before an action; a native modal dialog                                                 |
+| `InlineConfirm`                            | Asks in place, below what it is about; the focus moves in and back                           |
+| `Page`, `SectionHeading`                   | A page with its heading, and headings of its parts                                           |
+| `ItemRow`                                  | A line of a list or of settings: start, title and meta, controls, content below              |
+| `TextField`, `Select`, `Switch`            | Labelled text field, native select, checkbox as a switch                                     |
+| `FilterChip`, `Tag`, `Status`, `Banner`    | Pressed filters with a count, short labels, a state with a dot, notices                      |
 
 Callbacks run inside the user's click, so an application may open a window or play a sound in them.
 

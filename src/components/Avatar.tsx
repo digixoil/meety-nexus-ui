@@ -6,7 +6,8 @@ export interface AvatarProps {
   name: string;
   /** Picks the tone, for example the id of a person; `accent` uses the theme's accent colour. */
   toneKey?: string | 'accent';
-  size?: 'regular' | 'small' | 'large';
+  /** `compact` for rows of long lists, `small` for the navigation. */
+  size?: 'regular' | 'compact' | 'small' | 'large';
   shape?: 'rounded' | 'round';
   title?: string;
 }
@@ -20,6 +21,7 @@ const tones = [
 ];
 
 const sizes = {
+  compact: 'mn:size-36 mn:font-heavy mn:tracking-[0.3px]',
   small: 'mn:size-38 mn:text-sm mn:font-black',
   regular: 'mn:size-40 mn:font-heavy mn:tracking-[0.3px]',
   large: 'mn:size-82 mn:text-avatar mn:font-heavy mn:tracking-[0.3px]',
@@ -48,7 +50,9 @@ export function Avatar({
           ? 'mn:rounded-full'
           : size === 'large'
             ? 'mn:rounded-3xl'
-            : 'mn:rounded-xl',
+            : size === 'compact'
+              ? 'mn:rounded-lg'
+              : 'mn:rounded-xl',
         toneKey === 'accent' ? 'mn:bg-selected mn:text-accent' : tones[toneOf(toneKey)],
       )}
     />

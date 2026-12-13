@@ -5,6 +5,7 @@ import {
   AppShell,
   Avatar,
   Button,
+  ButtonLink,
   EmptyState,
   ErrorMessage,
   IconButton,
@@ -192,5 +193,18 @@ describe('AppShell', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('region', { name: 'Contacts' })).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Contact details' })).toBeInTheDocument();
+  });
+});
+
+describe('ButtonLink', () => {
+  it('is a link with the look of a button', () => {
+    render(
+      <ButtonLink href="https://example.test/" variant="primary" target="_blank" rel="noopener">
+        Open
+      </ButtonLink>,
+    );
+    const link = screen.getByRole('link', { name: 'Open' });
+    expect(link).toHaveAttribute('href', 'https://example.test/');
+    expect(link).toHaveAttribute('target', '_blank');
   });
 });

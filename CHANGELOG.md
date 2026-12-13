@@ -13,5 +13,7 @@ of the API, also when the types stay the same.
 - `Button`, `IconButton`, `Avatar` (with `initials` and `toneOf`), `SearchField`, `ErrorMessage`,
   `EmptyState`, `Hint`, `ListHeader`, `PersonList`, `PersonRow`.
 - `AppShell`, `TopBar`, `NavRail`, `NavItem`, `SplitView`: the frame of an application.
-- `ConfirmDialog`, a native modal dialog.
+- `ConfirmDialog`, a native modal dialog; `InlineConfirm`, a question in place.
+- `Page`, `SectionHeading`, `ItemRow`, `TextField`, `Select`, `Switch`, `FilterChip`, `Tag`,
+  `Status`, `Banner`: pages, settings and lists.
 - A compiled style sheet: applications need no Tailwind; nothing outside the components is styled.

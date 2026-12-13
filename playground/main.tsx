@@ -5,19 +5,30 @@ import { History, Info, Phone, Search, Settings, Star, Users, Video } from 'luci
 import {
   AppShell,
   Avatar,
+  Banner,
   Button,
   ConfirmDialog,
   EmptyState,
   ErrorMessage,
+  FilterChip,
   Hint,
   IconButton,
+  InlineConfirm,
+  ItemRow,
   ListHeader,
   NavItem,
   NavRail,
   PersonList,
   PersonRow,
+  Page,
   SearchField,
+  SectionHeading,
+  Select,
   SplitView,
+  Status,
+  Switch,
+  Tag,
+  TextField,
   ThemeScope,
   TopBar,
   themes,
@@ -42,6 +53,11 @@ function Gallery() {
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);
   const [nativeOpen, setNativeOpen] = useState(false);
+  const [sound, setSound] = useState(true);
+  const [tone, setTone] = useState('chime');
+  const [missedOnly, setMissedOnly] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [deviceName, setDeviceName] = useState('Laptop');
   const [log, setLog] = useState<string[]>([]);
   const note = (line: string) => setLog((lines) => [...lines, line]);
   const person = people.find(({ id }) => id === selected) ?? people[0];
@@ -202,6 +218,86 @@ function Gallery() {
                 >
                   Calls are removed on all your devices.
                 </ConfirmDialog>
+                <Page title="Settings sample">
+                  <Banner>
+                    <p>Not connected.</p>
+                  </Banner>
+                  <Status tone="positive">Connected</Status>
+                  <div className="mn:mt-14 mn:flex mn:gap-7">
+                    {[false, true].map((missed) => (
+                      <FilterChip
+                        key={String(missed)}
+                        pressed={missed === missedOnly}
+                        count={missed ? 2 : undefined}
+                        onClick={() => setMissedOnly(missed)}
+                      >
+                        {missed ? 'Missed' : 'All calls'}
+                      </FilterChip>
+                    ))}
+                  </div>
+                  <SectionHeading>Ringing</SectionHeading>
+                  <ItemRow
+                    title="Sound for incoming calls"
+                    labelFor="sound"
+                    trailing={
+                      <Switch
+                        id="sound"
+                        checked={sound}
+                        onChange={(event) => setSound(event.target.checked)}
+                      />
+                    }
+                  />
+                  <ItemRow
+                    title="Tone"
+                    labelFor="tone"
+                    trailing={
+                      <Select
+                        id="tone"
+                        value={tone}
+                        onChange={(event) => setTone(event.target.value)}
+                      >
+                        <option value="classic">Classic</option>
+                        <option value="chime">Chime</option>
+                      </Select>
+                    }
+                  />
+                  <ItemRow
+                    title={
+                      <>
+                        {deviceName} <Tag>This device</Tag>
+                      </>
+                    }
+                    meta="Connected"
+                    trailing={
+                      <Button variant="danger" hidden={asking} onClick={() => setAsking(true)}>
+                        Sign out
+                      </Button>
+                    }
+                    below={
+                      <>
+                        <TextField
+                          label="New name"
+                          value={deviceName}
+                          onChange={(event) => setDeviceName(event.target.value)}
+                        />
+                        {asking && (
+                          <InlineConfirm
+                            label="Sign out"
+                            tone="danger"
+                            confirmLabel="Sign out"
+                            onConfirm={() => {
+                              note('signed out');
+                              setAsking(false);
+                            }}
+                            onCancel={() => setAsking(false)}
+                          >
+                            Sign out this browser?
+                          </InlineConfirm>
+                        )}
+                      </>
+                    }
+                  />
+                </Page>
                 <Button onClick={() => setDetail(false)}>Back</Button>
                 <output data-testid="log">{log.join(', ')}</output>
                 <div style={{ height: 900 }} aria-hidden="true" />
