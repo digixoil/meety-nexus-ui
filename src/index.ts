@@ -1,0 +1,21 @@
+// Public API. Import from '@meety-labs/ui' only; files inside the package are no part of it.
+export { AppShell, NavItem, NavRail, TopBar } from './components/AppShell.tsx';
+export type { AppShellProps, NavItemProps } from './components/AppShell.tsx';
+export { Avatar } from './components/Avatar.tsx';
+export type { AvatarProps } from './components/Avatar.tsx';
+export { Button } from './components/Button.tsx';
+export type { ButtonProps, ButtonVariant } from './components/Button.tsx';
+export { ConfirmDialog } from './components/ConfirmDialog.tsx';
+export type { ConfirmDialogProps } from './components/ConfirmDialog.tsx';
+export { EmptyState, ErrorMessage, Hint } from './components/Feedback.tsx';
+export { IconButton } from './components/IconButton.tsx';
+export type { IconButtonProps } from './components/IconButton.tsx';
+export { initials, toneOf } from './components/initials.ts';
+export { ListHeader, PersonList, PersonRow } from './components/PersonList.tsx';
+export type { PersonRowProps } from './components/PersonList.tsx';
+export { SearchField } from './components/SearchField.tsx';
+export type { SearchFieldProps } from './components/SearchField.tsx';
+export { SplitView } from './components/SplitView.tsx';
+export type { SplitViewProps } from './components/SplitView.tsx';
+export { ThemeScope, themes, useShownTheme } from './theme/theme.tsx';
+export type { Theme } from './theme/theme.tsx';

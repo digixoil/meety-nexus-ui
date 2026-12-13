@@ -1,0 +1,20 @@
+/*
+ * Resets for elements of the components only. `:where` gives them no specificity, so every utility
+ * of a component wins over them whatever the order, and resets never compete with variants.
+ */
+:where(.mn-bare) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* Sizes of the components include their borders, also on a page without a reset. Only elements of
+ * the components: the class names start with the package prefix. */
+:where([class^='mn-'], [class*=' mn-'], [class^='mn:'], [class*=' mn:']) {
+  box-sizing: border-box;
+}

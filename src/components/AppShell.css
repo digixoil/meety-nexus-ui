@@ -1,0 +1,172 @@
+/* The bars stay; only the content scrolls. Wide: a rail at the side. Phones: a bar at the bottom. */
+.mn-shell {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-rows: 58px minmax(0, 1fr);
+  background: var(--mn-canvas);
+}
+
+.mn-shell-plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mn-shell-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  background: var(--mn-chrome);
+  border-bottom: 1px solid var(--mn-border);
+}
+
+.mn-shell-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 7px;
+  overflow: hidden;
+  background: var(--mn-chrome);
+  border-right: 1px solid var(--mn-border);
+}
+
+.mn-shell-main {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  /* One cell of the free size: content that should scroll scrolls inside it. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.mn-nav-item {
+  position: relative;
+  width: 53px;
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  border-radius: var(--mn-radius-lg);
+  color: var(--mn-muted);
+  font-size: var(--mn-text-2xs);
+  font-weight: var(--mn-font-weight-medium);
+}
+
+.mn-nav-item svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+
+.mn-nav-item:hover {
+  background: var(--mn-hover);
+  color: var(--mn-text);
+}
+
+.mn-nav-item[aria-current='page'] {
+  background: var(--mn-selected);
+  color: var(--mn-accent);
+}
+
+.mn-nav-item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--mn-accent);
+}
+
+.mn-nav-item-end {
+  margin-top: auto;
+}
+
+.mn-nav-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--mn-danger-soft);
+  color: var(--mn-danger);
+  font-size: var(--mn-text-2xs);
+  font-weight: var(--mn-font-weight-heavy);
+}
+
+@media (max-width: 700px) {
+  .mn-shell {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .mn-shell-plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mn-shell-nav {
+    padding-inline: 3px;
+  }
+
+  .mn-nav-item {
+    width: 49px;
+  }
+}
+
+@media (max-width: 560px) {
+  .mn-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 54px minmax(0, 1fr) 56px;
+  }
+
+  .mn-shell-plain {
+    grid-template-rows: 54px minmax(0, 1fr);
+  }
+
+  .mn-shell-header {
+    padding: 0 12px;
+  }
+
+  .mn-shell-nav {
+    grid-row: 3;
+    grid-column: 1;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 2px 8px;
+    border-right: 0;
+    border-top: 1px solid var(--mn-border);
+  }
+
+  .mn-shell-main {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .mn-shell-nav-footer {
+    display: none;
+  }
+
+  .mn-nav-item {
+    width: 65px;
+    min-height: 48px;
+  }
+
+  .mn-nav-item-end {
+    margin-top: 0;
+  }
+
+  .mn-nav-item[aria-current='page']::before {
+    left: 15px;
+    right: 15px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+    border-radius: 0 0 5px 5px;
+  }
+}

@@ -1,0 +1,97 @@
+# Meety Nexus UI
+
+React components, layouts and design tokens for Meety applications, packaged as `@meety-labs/ui`.
+The compiled style sheet works without Tailwind in the application, styles nothing outside its own
+components, and needs no inline styles, so it runs under a strict Content Security Policy.
+
+## Use
+
+The package is distributed as an npm tarball attached to a GitHub release (no registry):
+
+```sh
+npm install --save-exact https://github.com/russlank/meety-nexus-ui/releases/download/v0.1.0/meety-labs-ui-0.1.0.tgz
+```
+
+```tsx
+import { Button, ThemeScope } from '@meety-labs/ui';
+import '@meety-labs/ui/styles.css';
+
+export function Example() {
+  return (
+    <ThemeScope theme="system">
+      <Button variant="primary" onClick={() => alert('Called')}>
+        Call
+      </Button>
+    </ThemeScope>
+  );
+}
+```
+
+Needs React 19. Supported browsers: current Chrome, Edge, Firefox and Safari.
+
+### Fonts and icons
+
+The tokens name the font _Manrope Variable_ and fall back to the system font. Load it yourself, for
+example with `@fontsource-variable/manrope`, if you want it. The package contains no icons: give
+components any React element as `icon`, for example from `lucide-react`.
+
+### Themes
+
+`<ThemeScope theme="light" | "dark" | "system">` themes its children. To theme the whole page,
+including scroll bars, set `data-mn-theme` on the `html` element instead (put `data-mn-theme="system"`
+in the HTML, so that the right colours show before the script runs). Keeping the user's choice is up
+to the application; `useShownTheme(theme)` tells whether `light` or `dark` is shown.
+
+### Tokens
+
+Every value is a CSS variable with the prefix `--mn-`. Colours follow the theme; set them on a theme
+scope to adjust them:
+
+| Group              | Variables                                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Surfaces           | `--mn-canvas`, `--mn-chrome`, `--mn-surface`, `--mn-raised`, `--mn-hover`, `--mn-selected`, `--mn-backdrop` |
+| Text and lines     | `--mn-text`, `--mn-muted`, `--mn-border`                                                                    |
+| Actions and states | `--mn-accent`, `--mn-on-accent`, `--mn-danger`, `--mn-danger-soft`, `--mn-positive`, `--mn-favourite`       |
+| Avatars            | `--mn-tone-0` … `--mn-tone-4`, `--mn-on-tone-0` … `--mn-on-tone-4`                                          |
+| Type               | `--mn-font-sans`, `--mn-text-2xs` … `--mn-text-2xl`, `--mn-font-weight-medium` … `--mn-font-weight-black`   |
+| Shape              | `--mn-radius-xs` … `--mn-radius-3xl`, `--mn-shadow-overlay`, `--mn-ease-standard`                           |
+
+### Living beside the application's styles
+
+- Classes have the prefix `mn:` (utilities) or `mn-` (layouts). No rule targets a plain element.
+- The package's rules are in no cascade layer. Put the application's own resets of plain elements
+  (`button { … }`) into a layer, or keep them out of the components' way: unlayered element rules of
+  the application can change properties that a component leaves to its reset.
+- An application may use its own Tailwind next to it, with or without its reset.
+
+### Components
+
+| Component                                  | Purpose                                                                                      |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `AppShell`, `TopBar`, `NavRail`, `NavItem` | Bar at the top, navigation at the side (at the bottom on phones), content that alone scrolls |
+| `SplitView`                                | A list beside its details; on phones one of them                                             |
+| `Button`, `IconButton`                     | Text and icon buttons; `type="button"` unless set                                            |
+| `SearchField`                              | A labelled search box with an optional key hint                                              |
+| `Avatar`                                   | Initials in a tile; `initials()` and `toneOf()` are exported                                 |
+| `PersonList`, `PersonRow`, `ListHeader`    | A list of people with a select button and actions                                            |
+| `ErrorMessage`, `EmptyState`, `Hint`       | Problems, empty lists, small notes                                                           |
+| `ConfirmDialog`                            | Asks before an action; a native modal dialog                                                 |
+
+Callbacks run inside the user's click, so an application may open a window or play a sound in them.
+
+## Develop
+
+```sh
+npm ci
+npm run dev                      # the playground, http://127.0.0.1:5190
+npm run lint && npm run typecheck && npm test
+npm run build                    # dist/: JavaScript, declarations, styles.css
+scripts/browser-check.sh         # the playground in Chromium under a strict CSP
+scripts/consumer-check.sh        # the packed tarball in an unrelated application
+```
+
+The browser checks run in the Playwright container image of the pinned version (Docker needed).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

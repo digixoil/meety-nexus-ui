@@ -1,0 +1,151 @@
+/*
+ * Public tokens.
+ *
+ * Colours are `--mn-<role>`, set for the light theme on the root and on every theme scope, and for
+ * the dark theme by the `mn-dark` variant: in a `dark` scope, and in a `system` scope while the
+ * system is dark. They are plain values, so a bundler of the application cannot rewrite them, and a
+ * scope inside another scope gets its own.
+ *
+ * The other tokens (`--mn-text-*`, `--mn-radius-*`, ...) do not depend on the theme.
+ */
+@custom-variant mn-dark {
+  &:where([data-mn-theme='dark']) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-mn-theme='system']) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  --*: initial;
+
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-caption: 11.5px;
+  --text-sm: 12px;
+  --text-base: 14px;
+  --text-lg: 18px;
+  --text-xl: 21px;
+  --text-2xl: 26px;
+  --text-avatar: 27px;
+  --font-weight-medium: 650;
+  --font-weight-semibold: 680;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 750;
+  --font-weight-black: 800;
+  --leading-normal: 1.45;
+
+  /* One step is one pixel: `mn:p-12` is 12px. */
+  --spacing: 1px;
+
+  --radius-xs: 5px;
+  --radius-sm: 9px;
+  --radius-md: 10px;
+  --radius-lg: 11px;
+  --radius-xl: 13px;
+  --radius-2xl: 14px;
+  --radius-3xl: 25px;
+  --radius-full: 9999px;
+
+  --shadow-overlay: 0 18px 50px rgb(0 0 0 / 0.28);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  --color-canvas: var(--mn-canvas);
+  --color-chrome: var(--mn-chrome);
+  --color-surface: var(--mn-surface);
+  --color-raised: var(--mn-raised);
+  --color-hover: var(--mn-hover);
+  --color-text: var(--mn-text);
+  --color-muted: var(--mn-muted);
+  --color-border: var(--mn-border);
+  --color-accent: var(--mn-accent);
+  --color-on-accent: var(--mn-on-accent);
+  --color-selected: var(--mn-selected);
+  --color-danger: var(--mn-danger);
+  --color-danger-soft: var(--mn-danger-soft);
+  --color-positive: var(--mn-positive);
+  --color-favourite: var(--mn-favourite);
+  --color-backdrop: var(--mn-backdrop);
+  --color-tone-0: var(--mn-tone-0);
+  --color-on-tone-0: var(--mn-on-tone-0);
+  --color-tone-1: var(--mn-tone-1);
+  --color-on-tone-1: var(--mn-on-tone-1);
+  --color-tone-2: var(--mn-tone-2);
+  --color-on-tone-2: var(--mn-on-tone-2);
+  --color-tone-3: var(--mn-tone-3);
+  --color-on-tone-3: var(--mn-on-tone-3);
+  --color-tone-4: var(--mn-tone-4);
+  --color-on-tone-4: var(--mn-on-tone-4);
+}
+
+:root,
+[data-mn-theme] {
+  --mn-canvas: #f4f7f7;
+  --mn-chrome: #eaf1f1;
+  --mn-surface: #ffffff;
+  --mn-raised: #f7fafa;
+  --mn-hover: #e9f2f1;
+  --mn-text: #173138;
+  --mn-muted: #536d72;
+  --mn-border: #d5e2e2;
+  --mn-accent: #0f766e;
+  --mn-on-accent: #ffffff;
+  --mn-selected: #d9f0eb;
+  --mn-danger: #b3261e;
+  --mn-danger-soft: #fbe6e4;
+  --mn-positive: #1f9e7e;
+  --mn-favourite: #d7ac63;
+  --mn-backdrop: rgb(5 14 18 / 0.55);
+  --mn-tone-0: #28504d;
+  --mn-on-tone-0: #b7f4df;
+  --mn-tone-1: #514467;
+  --mn-on-tone-1: #ead8ff;
+  --mn-tone-2: #3c4d69;
+  --mn-on-tone-2: #d4e5ff;
+  --mn-tone-3: #5b443b;
+  --mn-on-tone-3: #ffe0bf;
+  --mn-tone-4: #3e515d;
+  --mn-on-tone-4: #d6eef5;
+}
+
+[data-mn-theme] {
+  @variant mn-dark {
+    --mn-canvas: #0e171c;
+    --mn-chrome: #111d23;
+    --mn-surface: #152229;
+    --mn-raised: #1b2b32;
+    --mn-hover: #24363d;
+    --mn-text: #eaf3f2;
+    --mn-muted: #a0b4b8;
+    --mn-border: #2c3e45;
+    --mn-accent: #5eead4;
+    --mn-on-accent: #092522;
+    --mn-selected: #193d3b;
+    --mn-danger: #ff9e9a;
+    --mn-danger-soft: #46292b;
+    --mn-positive: #34c7a2;
+    color-scheme: dark;
+  }
+}
+
+[data-mn-theme='light'] {
+  color-scheme: light;
+}
+
+[data-mn-theme='system'] {
+  color-scheme: light dark;
+}
+
+.mn-root {
+  font-family: var(--mn-font-sans);
+  font-size: var(--mn-text-base);
+  line-height: var(--mn-leading-normal);
+  color: var(--mn-color-text);
+  accent-color: var(--mn-color-accent);
+}

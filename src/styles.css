@@ -1,0 +1,19 @@
+/*
+ * Meety Nexus UI style sheet. The build compiles it with Tailwind; applications import the result
+ * and need no Tailwind of their own.
+ *
+ * - Utilities carry the prefix `mn:` and tokens the prefix `--mn-`, so they do not meet an
+ *   application's own classes or variables.
+ * - No reset of the page (no Preflight) and no rules for plain elements: only elements of these
+ *   components are styled.
+ * - No cascade layer: an application's own layered resets cannot override the components.
+ */
+@import 'tailwindcss/theme.css' prefix(mn);
+@import 'tailwindcss/utilities.css' source(none);
+@source './';
+
+@import './theme/tokens.css';
+@import './base.css';
+@import './components/AppShell.css';
+@import './components/SplitView.css';
+@import './components/Dialog.css';

@@ -1,0 +1,22 @@
+/* A host page with its own rules, as applications have them. The components must keep their look,
+   and the host's own elements must keep theirs. */
+@layer host {
+  body {
+    margin: 0;
+    font-family: Georgia, serif;
+  }
+
+  button {
+    background: rgb(255 0 255);
+    border: 3px dashed rgb(255 0 255);
+    font-family: Georgia, serif;
+  }
+
+  p {
+    margin: 1em 0;
+  }
+}
+
+.host-sample button {
+  padding: 2px 6px;
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tgz
+playground/dist/
+consumer/node_modules/
+consumer/dist/
+consumer/package-lock.json
+test-results/

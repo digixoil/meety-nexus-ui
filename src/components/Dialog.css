@@ -1,0 +1,29 @@
+.mn-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 22px;
+  overflow: auto;
+  border: 1px solid var(--mn-border);
+  border-radius: var(--mn-radius-2xl);
+  background: var(--mn-surface);
+  color: var(--mn-text);
+  box-shadow: var(--mn-shadow-overlay);
+}
+
+.mn-dialog::backdrop {
+  background: var(--mn-backdrop);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mn-dialog[open] {
+    animation: mn-dialog-in 0.14s var(--mn-ease-standard);
+  }
+}
+
+@keyframes mn-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
