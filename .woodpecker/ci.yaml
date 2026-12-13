@@ -1,0 +1,27 @@
+# Quality gates on every push, pull request and tag: the same script as for local development.
+# Releases are made by GitHub Actions (.github/workflows/release.yml); this pipeline only tests.
+# The Playwright image must have the version of @playwright/test in package.json.
+# ($$ is a literal $: Woodpecker substitutes ${NAME} itself.)
+when:
+  - event: [push, pull_request, tag, manual]
+
+steps:
+  unit:
+    image: node:24.19.0-slim
+    commands:
+      - bash ci/gates.sh unit
+
+  # The workspace is shared: after `unit`, so that both do not install at the same time.
+  browser:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    depends_on: [unit]
+    commands:
+      - bash ci/gates.sh browser
+
+  version:
+    image: node:24.19.0-slim
+    depends_on: [unit]
+    when:
+      - event: tag
+    commands:
+      - bash ci/check-version.sh "$${CI_COMMIT_TAG}"

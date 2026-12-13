@@ -96,6 +96,20 @@ scripts/consumer-check.sh        # the packed tarball in an unrelated applicatio
 ```
 
 The browser checks run in the Playwright container image of the pinned version (Docker needed).
+`ci/gates.sh` runs all of it, as the pipelines do (`ci/gates.sh unit` needs Node only).
+
+## Pipelines and releases
+
+- Woodpecker (`.woodpecker/ci.yaml`) and GitHub Actions (`.github/workflows/ci.yml`) run the gates
+  on every push and pull request.
+- A tag `vX.Y.Z` on GitHub runs `.github/workflows/release.yml`: the gates again, then a GitHub
+  release with `meety-labs-ui-X.Y.Z.tgz` and its SHA-256; the notes are the section of
+  `CHANGELOG.md`. A version with a suffix (`0.1.0-rc.1`) becomes a pre-release. Nothing goes to the
+  npm registry.
+
+To release: set `version` in `package.json`, rename `## [Unreleased]` in `CHANGELOG.md` to
+`## [X.Y.Z] - YYYY-MM-DD`, commit, then tag `vX.Y.Z` and push the tag
+(`ci/check-version.sh vX.Y.Z` checks both before).
 
 ## Licence
 
