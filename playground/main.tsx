@@ -1,6 +1,5 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import { History, Info, Phone, Search, Settings, Star, Users, Video } from 'lucide-react';
 import {
   AppShell,
@@ -178,32 +177,6 @@ function Gallery() {
                   <Button variant="danger" onClick={() => setNativeOpen(true)}>
                     Native dialog
                   </Button>
-                  <AlertDialog.Root>
-                    <AlertDialog.Trigger asChild>
-                      <Button variant="danger">Radix dialog</Button>
-                    </AlertDialog.Trigger>
-                    <AlertDialog.Portal>
-                      <AlertDialog.Overlay className="mn:fixed mn:inset-0 mn:bg-backdrop" />
-                      <AlertDialog.Content className="mn-root mn:fixed mn:top-1/2 mn:left-1/2 mn:w-[min(420px,calc(100vw-32px))] mn:-translate-1/2 mn:rounded-2xl mn:border mn:border-solid mn:border-border mn:bg-surface mn:p-22 mn:text-text">
-                        <AlertDialog.Title className="mn:m-0 mn:text-lg">
-                          Clear the history? (Radix)
-                        </AlertDialog.Title>
-                        <AlertDialog.Description>
-                          Calls are removed on all your devices.
-                        </AlertDialog.Description>
-                        <div className="mn:mt-20 mn:flex mn:justify-end mn:gap-8">
-                          <AlertDialog.Cancel asChild>
-                            <Button>Cancel</Button>
-                          </AlertDialog.Cancel>
-                          <AlertDialog.Action asChild>
-                            <Button variant="danger" onClick={() => note('radix confirmed')}>
-                              Clear
-                            </Button>
-                          </AlertDialog.Action>
-                        </div>
-                      </AlertDialog.Content>
-                    </AlertDialog.Portal>
-                  </AlertDialog.Root>
                 </div>
                 <ConfirmDialog
                   open={nativeOpen}

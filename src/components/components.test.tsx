@@ -18,6 +18,7 @@ import {
   TopBar,
   initials,
   toneOf,
+  version,
 } from '../index.ts';
 
 describe('Button', () => {
@@ -206,5 +207,12 @@ describe('ButtonLink', () => {
     const link = screen.getByRole('link', { name: 'Open' });
     expect(link).toHaveAttribute('href', 'https://example.test/');
     expect(link).toHaveAttribute('target', '_blank');
+  });
+});
+
+describe('version', () => {
+  it('is the version of the package', async () => {
+    const { default: pkg } = await import('../../package.json', { with: { type: 'json' } });
+    expect(version).toBe(pkg.version);
   });
 });

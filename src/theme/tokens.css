@@ -146,6 +146,6 @@
   font-family: var(--mn-font-sans);
   font-size: var(--mn-text-base);
   line-height: var(--mn-leading-normal);
-  color: var(--mn-color-text);
-  accent-color: var(--mn-color-accent);
+  color: var(--mn-text); /* Not --mn-color-text: that is resolved on :root, in its theme. */
+  accent-color: var(--mn-accent);
 }

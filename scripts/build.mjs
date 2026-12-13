@@ -4,6 +4,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, statSync } from 'node:fs';
 
 const run = (command, args) => execFileSync(command, args, { stdio: 'inherit' });
+// The version that applications can show must be the one of the package.
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+if (!readFileSync('src/version.ts', 'utf8').includes(`'${version}'`)) {
+  throw new Error(`src/version.ts does not say ${version}, the version of package.json`);
+}
 rmSync('dist', { recursive: true, force: true });
 rmSync('node_modules/.tmp/tsconfig.lib.tsbuildinfo', { force: true });
 run('npx', ['tsc', '-p', 'tsconfig.lib.json']);

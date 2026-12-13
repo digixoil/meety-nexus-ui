@@ -4,16 +4,25 @@ Versions follow [Semantic Versioning](https://semver.org). Before 1.0.0 a minor 
 the public API; every such change is listed here. Changes of tokens or of the look count as changes
 of the API, also when the types stay the same.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-13
+
+The first release.
 
 ### Added
 
 - Tokens for colours (light and dark), type, spacing and radii, prefixed `--mn-`.
 - `ThemeScope` and `useShownTheme`: light, dark, or as the system, also for a part of a page.
-- `Button`, `IconButton`, `Avatar` (with `initials` and `toneOf`), `SearchField`, `ErrorMessage`,
+- `Button`, `ButtonLink`, `IconButton`, `Avatar` (with `initials` and `toneOf`), `SearchField`, `ErrorMessage`,
   `EmptyState`, `Hint`, `ListHeader`, `PersonList`, `PersonRow`.
 - `AppShell`, `TopBar`, `NavRail`, `NavItem`, `SplitView`: the frame of an application.
 - `ConfirmDialog`, a native modal dialog; `InlineConfirm`, a question in place.
 - `Page`, `SectionHeading`, `ItemRow`, `TextField`, `Select`, `Switch`, `FilterChip`, `Tag`,
   `Status`, `Banner`: pages, settings and lists.
 - A compiled style sheet: applications need no Tailwind; nothing outside the components is styled.
+- `version`: the version of the package, for an application's About.
+
+### Known limitations
+
+- Checked in Chromium (unit tests in jsdom); Firefox and Safari are not part of the checks yet.
+- The accessibility scan (axe, WCAG A and AA) covers the gallery, not every combination; it does
+  not replace a check by people.

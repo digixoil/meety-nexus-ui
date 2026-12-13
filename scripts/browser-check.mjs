@@ -1,13 +1,13 @@
 // Checks the built playground in Chromium under a strict Content Security Policy: no violation, the
-// host's own elements keep their look, themes, and the two dialogs (native and Radix) compared.
+// host's own elements keep their look, themes, the native dialog, and an accessibility scan (axe)
+// in both themes.
 // Usage: npm run build:playground && node scripts/browser-check.mjs
+import AxeBuilder from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
 import { resolve } from 'node:path';
 import { serve } from './serve.mjs';
 
 const results = [];
-/** Recorded for the comparison only; not a condition of the check. */
-const observe = (name, value) => console.log(`note  ${name}: ${value}`);
 const check = (name, ok, detail = '') => {
   results.push({ name, ok, detail });
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? ` (${detail})` : ''}`);
@@ -200,27 +200,29 @@ try {
   check('native: Escape closes and the focus returns', (await focused()) === 'Native dialog');
   check('native: no CSP violation', violations.length === 0, violations.join(' | '));
 
-  // Radix AlertDialog, for comparison.
-  violations.length = 0;
-  await page.getByRole('button', { name: 'Radix dialog' }).click();
-  const radix = page.getByRole('alertdialog', { name: 'Clear the history? (Radix)' });
-  await radix.waitFor();
-  const radixBackground = await radix.evaluate(
-    (element) => getComputedStyle(element).backgroundColor,
-  );
-  observe('radix: background in a dark scope (portalled to body)', radixBackground);
-  const styleTags = await page.evaluate(() => document.querySelectorAll('style').length);
-  const scrollLocked = await page.evaluate(() => getComputedStyle(document.body).overflow);
-  observe(
-    'radix: CSP violations',
-    `${violations.length}: ${violations.map((text) => text.slice(0, 90)).join(' | ')}`,
-  );
-  observe('radix: style elements in the page', styleTags);
-  observe('radix: body overflow while open (scroll lock)', scrollLocked);
-  await page.keyboard.press('Escape');
-  await radix.waitFor({ state: 'detached' });
-  await page.waitForTimeout(300);
-  observe('radix: focus after Escape', await focused());
+  // Accessibility rules that a machine can check (WCAG 2.2 A and AA), in both themes. The sample
+  // of the host is left out: it is not ours. This does not replace a check by people.
+  for (const theme of ['light', 'dark']) {
+    await page.getByRole('combobox', { name: 'Theme' }).selectOption(theme);
+    const { violations: found } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .exclude('.host-sample')
+      // Experimental in axe and stricter than WCAG 2.5.3: a row named "Ann Example" that also shows
+      // "@ann", or "History, 2 missed" with the badge "2", start with their visible label as the
+      // criterion asks, so that speaking the label works.
+      .disableRules(['label-content-name-mismatch'])
+      .analyze();
+    check(
+      `axe (${theme}): no violation of WCAG A and AA`,
+      found.length === 0,
+      found
+        .map(
+          ({ id, nodes }) =>
+            `${id} ×${nodes.length}: ${nodes.map(({ target, failureSummary }) => `${target.join(' ')} — ${(failureSummary ?? '').split('\n').slice(1, 2).join('').trim()}`).join(' | ')}`,
+        )
+        .join('; '),
+    );
+  }
 } finally {
   await browser.close();
   server.close();
