@@ -1,8 +1,25 @@
 # Meety Nexus UI
 
+[![GitHub Release](https://img.shields.io/github/v/release/russlank/meety-nexus-ui?sort=semver&style=flat-square&logo=github&label=GitHub%20release&color=0d9488)](https://github.com/russlank/meety-nexus-ui/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/russlank/meety-nexus-ui/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/russlank/meety-nexus-ui/actions/workflows/ci.yml)
+[![React](https://img.shields.io/badge/React-19-0d9488?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![CSP](https://img.shields.io/badge/CSP-strict%2C%20no%20inline%20styles-0d9488?style=flat-square)](#living-beside-the-applications-styles)
+[![License](https://img.shields.io/github/license/russlank/meety-nexus-ui?style=flat-square&color=0d9488)](LICENSE)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-%E2%9D%A4-db61a2?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/russlank)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-%23FFDD00.svg?style=flat-square&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/russlank)
+
 React components, layouts and design tokens for Meety applications, packaged as `@meety-labs/ui`.
 The compiled style sheet works without Tailwind in the application, styles nothing outside its own
 components, and needs no inline styles, so it runs under a strict Content Security Policy.
+
+The web client of [Meety Nexus](https://github.com/russlank/meety-nexus) and
+[Meety Nexus Desktop](https://github.com/russlank/meety-nexus-desktop) are built with it.
+
+- **Light, dark and system themes**, every value a CSS variable you can adjust.
+- **Accessible by default**: labelled fields, native dialogs, focus that moves and returns, checked
+  against WCAG 2.2 AA in a real browser.
+- **Phone to desktop**: the shell moves its navigation to the bottom and lists show one side on
+  small screens.
 
 ## Use
 
@@ -110,6 +127,13 @@ The browser checks run in the Playwright container image of the pinned version (
 To release: set `version` in `package.json`, rename `## [Unreleased]` in `CHANGELOG.md` to
 `## [X.Y.Z] - YYYY-MM-DD`, commit, then tag `vX.Y.Z` and push the tag
 (`ci/check-version.sh vX.Y.Z` checks both before).
+
+## Related projects
+
+- [Meety Nexus](https://github.com/russlank/meety-nexus): calls on your own server; its web client
+  uses this package.
+- [Meety Nexus Desktop](https://github.com/russlank/meety-nexus-desktop): the desktop client.
+- [Meety](https://github.com/russlank/meety): the self-hosted video meetings.
 
 ## Licence
 
