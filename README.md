@@ -89,7 +89,7 @@ scope to adjust them:
 | `SplitView`                                | A list beside its details; on phones one of them                                             |
 | `Button`, `ButtonLink`, `IconButton`       | Text and icon buttons; `type="button"` unless set; a link that looks like a button           |
 | `SearchField`                              | A labelled search box with an optional key hint                                              |
-| `Avatar`                                   | Initials in a tile; `initials()` and `toneOf()` are exported                                 |
+| `Avatar`                                   | A picture or initials in a tile, with a dot for "connected"; also `initials()`, `toneOf()`   |
 | `PersonList`, `PersonRow`, `ListHeader`    | A list of people with a select button and actions                                            |
 | `ErrorMessage`, `EmptyState`, `Hint`       | Problems, empty lists, small notes                                                           |
 | `ConfirmDialog`                            | Asks before an action; a native modal dialog                                                 |

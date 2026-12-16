@@ -44,6 +44,11 @@ const people = [
   { id: 'p4', name: 'Kim Test (2)', login: 'kim' },
 ];
 
+/** A small picture that needs no file. */
+const samplePicture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="#7a5" d="M0 0h8v8H0z"/><circle cx="4" cy="4" r="2" fill="#fff"/></svg>',
+)}`;
+
 function Gallery() {
   const [theme, setTheme] = useState<Theme>('system');
   const shown = useShownTheme(theme);
@@ -112,7 +117,14 @@ function Gallery() {
                     key={id}
                     title={name}
                     subtitle={`@${login}`}
-                    avatar={<Avatar name={name} toneKey={id} />}
+                    avatar={
+                      <Avatar
+                        name={name}
+                        toneKey={id}
+                        online={id === people[0]?.id}
+                        picture={id === people[1]?.id ? samplePicture : undefined}
+                      />
+                    }
                     selected={id === selected}
                     onSelect={() => {
                       setSelected(id);
@@ -157,7 +169,7 @@ function Gallery() {
                   icon={<Star />}
                   onClick={() => setSaved(!saved)}
                 />
-                <Avatar name={person.name} toneKey={person.id} size="large" />
+                <Avatar name={person.name} toneKey={person.id} size="large" online />
                 <h2>{person.name}</h2>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <Button grow icon={<Phone />} onClick={() => note('audio detail')}>

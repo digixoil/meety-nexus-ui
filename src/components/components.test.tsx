@@ -1,5 +1,5 @@
 import { createRef, useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   AppShell,
@@ -77,6 +77,31 @@ describe('Avatar', () => {
     expect(tile).toHaveAttribute('data-initials', 'AB');
     expect(tile).toHaveTextContent('');
     expect(tile).not.toHaveAttribute('style');
+  });
+
+  it('shows a picture, and the initials if it does not load', () => {
+    const { container, rerender } = render(<Avatar name="Ann Berg" picture="/a.jpg" />);
+    const tile = container.firstElementChild;
+    expect(tile).not.toHaveAttribute('data-initials');
+    const picture = container.querySelector('img') as HTMLImageElement;
+    expect(picture).toHaveAttribute('src', '/a.jpg');
+    expect(picture).toHaveAttribute('alt', '');
+    fireEvent.error(picture);
+    expect(container.querySelector('img')).toBeNull();
+    expect(tile).toHaveAttribute('data-initials', 'AB');
+
+    rerender(<Avatar name="Ann Berg" picture="/b.jpg" />);
+    expect(container.querySelector('img')).toHaveAttribute('src', '/b.jpg');
+    rerender(<Avatar name="Ann Berg" />);
+    expect(tile).toHaveAttribute('data-initials', 'AB');
+  });
+
+  it('has a dot only for somebody who is connected', () => {
+    const { container, rerender } = render(<Avatar name="Ann Berg" online />);
+    expect(container.querySelector('[data-online]')).toBeInTheDocument();
+    expect(container).toHaveTextContent('');
+    rerender(<Avatar name="Ann Berg" />);
+    expect(container.querySelector('[data-online]')).toBeNull();
   });
 
   it('takes letters only, and gives every key the same tone', () => {
