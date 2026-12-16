@@ -26,7 +26,7 @@ The web client of [Meety Nexus](https://github.com/russlank/meety-nexus) and
 The package is distributed as an npm tarball attached to a GitHub release (no registry):
 
 ```sh
-npm install --save-exact https://github.com/russlank/meety-nexus-ui/releases/download/v0.1.0/meety-labs-ui-0.1.0.tgz
+npm install --save-exact https://github.com/russlank/meety-nexus-ui/releases/download/v0.1.1/meety-labs-ui-0.1.1.tgz
 ```
 
 ```tsx
@@ -103,6 +103,8 @@ Callbacks run inside the user's click, so an application may open a window or pl
 
 ## Develop
 
+On Linux, or in WSL 2 on Windows; nothing else is checked.
+
 ```sh
 npm ci
 npm run dev                      # the playground, http://127.0.0.1:5190
@@ -124,9 +126,9 @@ The browser checks run in the Playwright container image of the pinned version (
   `CHANGELOG.md`. A version with a suffix (`0.1.0-rc.1`) becomes a pre-release. Nothing goes to the
   npm registry.
 
-To release: set `version` in `package.json`, rename `## [Unreleased]` in `CHANGELOG.md` to
-`## [X.Y.Z] - YYYY-MM-DD`, commit, then tag `vX.Y.Z` and push the tag
-(`ci/check-version.sh vX.Y.Z` checks both before).
+To release: set `version` in `package.json`, `package-lock.json` and `src/version.ts`, rename
+`## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`, commit, then tag `vX.Y.Z` and
+push the tag (`ci/check-version.sh vX.Y.Z` checks both before).
 
 ## Related projects
 

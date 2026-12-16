@@ -4,7 +4,7 @@ Versions follow [Semantic Versioning](https://semver.org). Before 1.0.0 a minor 
 the public API; every such change is listed here. Changes of tokens or of the look count as changes
 of the API, also when the types stay the same.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-16
 
 ### Changed
 
