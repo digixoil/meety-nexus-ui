@@ -4,6 +4,20 @@ Versions follow [Semantic Versioning](https://semver.org). Before 1.0.0 a minor 
 the public API; every such change is listed here. Changes of tokens or of the look count as changes
 of the API, also when the types stay the same.
 
+## [Unreleased]
+
+### Changed
+
+- `SearchField` shows the focus with the same ring as every other control, instead of a coloured
+  border.
+- Releases carry a build-provenance attestation of the tarball (`gh attestation verify`).
+
+### Fixed
+
+- `ConfirmDialog` no longer cancels on a click inside its own box, on the padding or between the
+  text and the buttons.
+- The build and its gates also run on a Windows checkout.
+
 ## [0.1.0] - 2026-12-13
 
 The first release.

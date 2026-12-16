@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Button } from './Button.tsx';
 
 export interface ConfirmDialogProps {
@@ -15,6 +15,16 @@ export interface ConfirmDialogProps {
   onCancel: () => void;
   /** While the confirmed work runs: the buttons wait, and closing is not possible. */
   busy?: boolean;
+}
+
+/** Whether a click hit the backdrop. The backdrop belongs to the dialog element, and so do the
+ * padding and the gaps inside the box: only the position tells them apart. */
+function isBeside({ target, currentTarget, clientX, clientY }: MouseEvent<HTMLDialogElement>) {
+  if (target !== currentTarget) {
+    return false;
+  }
+  const box = currentTarget.getBoundingClientRect();
+  return clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom;
 }
 
 /**
@@ -74,7 +84,7 @@ export function ConfirmDialog({
         }
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget && !busy) {
+        if (!busy && isBeside(event)) {
           onCancel();
         }
       }}

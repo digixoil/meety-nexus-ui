@@ -198,6 +198,41 @@ try {
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'detached' });
   check('native: Escape closes and the focus returns', (await focused()) === 'Native dialog');
+
+  // Only a click beside the box cancels, not one on its padding or between its parts.
+  await opener.click();
+  await dialog.waitFor();
+  const box = await dialog.boundingBox();
+  const buttons = await dialog.getByRole('button', { name: 'Cancel' }).boundingBox();
+  for (const [where, x, y] of [
+    ['padding', box.x + 10, box.y + 10],
+    ['gap above the buttons', box.x + box.width / 2, buttons.y - 8],
+  ]) {
+    const target = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.tagName,
+      [x, y],
+    );
+    await page.mouse.click(x, y);
+    check(
+      `native: a click on the ${where} keeps the dialog`,
+      target === 'DIALOG' && (await dialog.isVisible()),
+      target,
+    );
+    if (!(await dialog.isVisible())) await opener.click();
+  }
+  await page.mouse.click(box.x - 20, box.y - 20);
+  await dialog.waitFor({ state: 'detached', timeout: 2000 }).catch(() => undefined);
+  check('native: a click beside the dialog cancels', !(await dialog.isVisible()));
+  if (await dialog.isVisible()) await page.keyboard.press('Escape');
+
+  // The frame of the search field shows the focus like every other control.
+  const search = page.getByRole('searchbox').first();
+  await search.focus();
+  const ring = await search.evaluate((element) => {
+    const { outlineStyle, outlineWidth } = getComputedStyle(element.closest('label'));
+    return `${outlineStyle} ${outlineWidth}`;
+  });
+  check('the search field has the focus ring', ring === 'solid 2px', ring);
   check('native: no CSP violation', violations.length === 0, violations.join(' | '));
 
   // Accessibility rules that a machine can check (WCAG 2.2 A and AA), in both themes. The sample
