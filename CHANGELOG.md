@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Added
 
 - `Avatar` shows a `picture`, with the initials as fallback, and a dot for somebody who is connected (`online`).
