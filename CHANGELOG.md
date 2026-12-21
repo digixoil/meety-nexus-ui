@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
 ### Added
 
 - `ReactionBar` (the emoji on a message with their counts, the own ones pressed, and a button for another one),
