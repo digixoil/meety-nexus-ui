@@ -6,6 +6,14 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Added
+
+- Controls for chats: `ChatLayout` (list, conversation and thread side by side, one pane at a time on
+  phones), `ChatPane` (messages that scroll above a footer, the newest at the bottom; `start` for a
+  thread), `MessageRow` with `MessageAction` buttons on hover, `ThreadSummary`, `DayDivider`,
+  `TypingIndicator`, `Composer` (grows with the text; Enter sends, Shift+Enter breaks the line),
+  `AvatarStack` and `ConversationItem`.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

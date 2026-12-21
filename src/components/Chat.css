@@ -1,0 +1,513 @@
+/* Conversations: the list at the start, the conversation in the middle, a thread at the end. */
+
+.mn-chat-layout {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.mn-chat-layout.mn-chat-with-side {
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(300px, 380px);
+}
+
+.mn-chat-top {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.mn-chat-top:empty {
+  display: none;
+}
+
+.mn-chat-sidebar,
+.mn-chat-main,
+.mn-chat-side {
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mn-chat-sidebar {
+  overflow-y: auto;
+  padding: 16px 12px;
+  border-right: 1px solid var(--mn-border);
+  background: var(--mn-chrome);
+}
+
+.mn-chat-main,
+.mn-chat-side {
+  display: flex;
+  flex-direction: column;
+  background: var(--mn-surface);
+}
+
+.mn-chat-side {
+  border-left: 1px solid var(--mn-border);
+}
+
+/* Narrower: the thread takes the place of the conversation. */
+@media (max-width: 1100px) {
+  .mn-chat-layout.mn-chat-with-side {
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  }
+
+  .mn-chat-with-side .mn-chat-main {
+    display: none;
+  }
+
+  .mn-chat-with-side .mn-chat-side {
+    border-left: 0;
+  }
+}
+
+/* Phones: one pane. */
+@media (max-width: 640px) {
+  .mn-chat-layout,
+  .mn-chat-layout.mn-chat-with-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mn-chat-layout .mn-chat-sidebar,
+  .mn-chat-layout .mn-chat-main,
+  .mn-chat-layout .mn-chat-side {
+    display: none;
+    border: 0;
+  }
+
+  .mn-chat-shows-sidebar .mn-chat-sidebar {
+    display: block;
+  }
+
+  .mn-chat-layout.mn-chat-shows-main .mn-chat-main,
+  .mn-chat-layout.mn-chat-shows-side .mn-chat-side {
+    display: flex;
+  }
+}
+
+/* A conversation or a thread: the messages scroll, the composer stays at the bottom. */
+
+.mn-chat-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mn-chat-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--mn-border);
+}
+
+.mn-chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Few messages sit at the bottom, just above the composer. */
+.mn-chat-messages {
+  margin-top: auto;
+  padding: 12px 0 8px;
+}
+
+/* A thread: from the top, the footer just below; long ones fill the pane. */
+.mn-chat-pane-start .mn-chat-scroll {
+  flex: 0 1 auto;
+}
+
+.mn-chat-pane-start .mn-chat-messages {
+  margin-top: 0;
+}
+
+.mn-chat-footer {
+  flex: none;
+  padding: 0 16px 6px;
+}
+
+/* A message */
+
+.mn-message {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 10px;
+  padding: 6px 16px;
+}
+
+.mn-message-continued {
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+.mn-message:hover,
+.mn-message:focus-within {
+  background: var(--mn-raised);
+}
+
+.mn-message-pending {
+  opacity: 0.6;
+}
+
+.mn-message-gutter {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.mn-message-hovertime {
+  visibility: hidden;
+  padding-top: 3px;
+  color: var(--mn-muted);
+  font-size: 10px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.mn-message:hover .mn-message-hovertime,
+.mn-message:focus-within .mn-message-hovertime {
+  visibility: visible;
+}
+
+.mn-message-content {
+  min-width: 0;
+}
+
+.mn-message-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--mn-muted);
+  font-size: 12px;
+}
+
+.mn-message-author {
+  color: var(--mn-text);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.mn-message-body {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.47;
+}
+
+.mn-message-note {
+  color: var(--mn-muted);
+  font-size: 12px;
+}
+
+/* Small buttons at the top end, while the pointer or the focus is on the message. */
+.mn-message-actions {
+  position: absolute;
+  top: -14px;
+  right: 16px;
+  z-index: 1;
+  display: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--mn-border);
+  border-radius: 8px;
+  background: var(--mn-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+
+.mn-message:hover .mn-message-actions,
+.mn-message:focus-within .mn-message-actions {
+  display: flex;
+}
+
+/* Without a pointer that hovers, the buttons stay. */
+@media (hover: none) {
+  .mn-message-actions {
+    position: static;
+    grid-column: 2;
+    display: flex;
+    justify-self: start;
+    margin-top: 4px;
+    box-shadow: none;
+  }
+}
+
+.mn-message-action {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--mn-muted);
+}
+
+.mn-message-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mn-message-action:enabled:hover {
+  background: var(--mn-hover);
+  color: var(--mn-text);
+}
+
+.mn-message-action-danger:enabled:hover {
+  background: var(--mn-danger-soft);
+  color: var(--mn-danger);
+}
+
+/* Threads, days, typing */
+
+.mn-thread-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.mn-thread-summary:hover {
+  border-color: var(--mn-border);
+  background: var(--mn-surface);
+}
+
+.mn-thread-avatars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.mn-thread-replies {
+  color: var(--mn-accent);
+  font-weight: 750;
+}
+
+.mn-thread-last {
+  color: var(--mn-muted);
+}
+
+.mn-day-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 16px 6px;
+  color: var(--mn-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mn-day-divider::before,
+.mn-day-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--mn-border);
+}
+
+.mn-day-divider span {
+  padding: 2px 10px;
+  border: 1px solid var(--mn-border);
+  border-radius: 999px;
+  background: var(--mn-surface);
+}
+
+.mn-typing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  color: var(--mn-muted);
+  font-size: 12px;
+}
+
+.mn-typing-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.mn-typing-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: mn-typing 1.2s infinite ease-in-out;
+}
+
+.mn-typing-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.mn-typing-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes mn-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-typing-dots span {
+    animation: none;
+  }
+}
+
+/* The composer: a box with the field and the send button. */
+
+.mn-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--mn-border);
+  border-radius: 10px;
+  background: var(--mn-surface);
+}
+
+.mn-composer:focus-within {
+  border-color: var(--mn-accent);
+  box-shadow: 0 0 0 1px var(--mn-accent);
+}
+
+.mn-composer textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 200px;
+  padding: 6px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--mn-text);
+  font: inherit;
+  line-height: 1.4;
+  resize: none;
+}
+
+.mn-composer textarea::placeholder {
+  color: var(--mn-muted);
+}
+
+/* The list of conversations */
+
+.mn-conversation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.mn-conversation:hover {
+  background: var(--mn-hover);
+}
+
+.mn-conversation-selected,
+.mn-conversation-selected:hover {
+  background: var(--mn-selected);
+}
+
+.mn-conversation-avatars {
+  display: inline-flex;
+  min-width: 36px;
+}
+
+.mn-conversation-text {
+  display: grid;
+  min-width: 0;
+}
+
+.mn-conversation-title,
+.mn-conversation-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mn-conversation-title {
+  font-weight: 650;
+}
+
+.mn-conversation-unread .mn-conversation-title {
+  font-weight: 800;
+}
+
+.mn-conversation-preview {
+  color: var(--mn-muted);
+  font-size: 13px;
+}
+
+.mn-conversation-unread .mn-conversation-preview {
+  color: var(--mn-text);
+}
+
+.mn-conversation-end {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.mn-conversation-time {
+  color: var(--mn-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.mn-conversation-badge {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--mn-accent);
+  color: var(--mn-on-accent);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.mn-avatar-stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mn-avatar-stack > * + * {
+  margin-left: -10px;
+}
+
+.mn-avatar-stack > * {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--mn-chrome);
+}
+
+.mn-avatar-more {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 12px;
+  background: var(--mn-raised);
+  color: var(--mn-muted);
+  font-size: 10px;
+  font-weight: 800;
+}

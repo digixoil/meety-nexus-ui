@@ -5,6 +5,28 @@ export { Avatar } from './components/Avatar.tsx';
 export type { AvatarProps } from './components/Avatar.tsx';
 export { Button, ButtonLink } from './components/Button.tsx';
 export type { ButtonLinkProps, ButtonProps, ButtonVariant } from './components/Button.tsx';
+export {
+  AvatarStack,
+  ChatLayout,
+  ChatPane,
+  Composer,
+  ConversationItem,
+  DayDivider,
+  MessageAction,
+  MessageRow,
+  ThreadSummary,
+  TypingIndicator,
+} from './components/Chat.tsx';
+export type {
+  AvatarStackProps,
+  ChatLayoutProps,
+  ChatPaneProps,
+  ComposerProps,
+  ConversationItemProps,
+  MessageActionProps,
+  MessageRowProps,
+  ThreadSummaryProps,
+} from './components/Chat.tsx';
 export { ConfirmDialog } from './components/ConfirmDialog.tsx';
 export type { ConfirmDialogProps } from './components/ConfirmDialog.tsx';
 export { Banner, EmptyState, ErrorMessage, Hint } from './components/Feedback.tsx';
