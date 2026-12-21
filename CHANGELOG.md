@@ -6,6 +6,15 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Added
+
+- `ReactionBar` (the emoji on a message with their counts, the own ones pressed, and a button for another one),
+  `EmojiPicker` (a small panel of frequent emoji, with arrows and Escape) with `defaultEmoji`, and
+  `AddReactionIcon`.
+- `MessageRow` takes an `overlay`, such as an `EmojiPicker`: below the actions, or above them where the messages
+  have no room below.
+- Links in the text of a `MessageRow` have the accent colour.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

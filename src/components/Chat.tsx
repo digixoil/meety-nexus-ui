@@ -145,6 +145,8 @@ export interface MessageRowProps {
   pending?: boolean;
   /** Small buttons that appear on hover or focus: MessageAction. */
   actions?: ReactNode;
+  /** Over the message, below its actions, such as an EmojiPicker; the actions stay while it is there. */
+  overlay?: ReactNode;
   /** Below the text: a thread summary, a problem, a question. */
   footer?: ReactNode;
   /** The text, or a form to change it. */
@@ -161,6 +163,7 @@ export function MessageRow({
   note,
   pending = false,
   actions,
+  overlay,
   footer,
   children,
 }: MessageRowProps) {
@@ -170,6 +173,7 @@ export function MessageRow({
         'mn-message',
         continued && 'mn-message-continued',
         pending && 'mn-message-pending',
+        overlay ? 'mn-message-open' : null,
       )}
       aria-label={`${author}, ${time}`}
     >
@@ -201,7 +205,27 @@ export function MessageRow({
           {actions}
         </div>
       )}
+      {overlay && <MessageOverlay>{overlay}</MessageOverlay>}
     </article>
+  );
+}
+
+/** Below the actions; above them if it would leave the scrolling messages at the bottom. */
+function MessageOverlay({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [up, setUp] = useState(false);
+  useLayoutEffect(() => {
+    const element = box.current;
+    const area = element?.closest('.mn-chat-scroll') ?? null;
+    if (!element || !area) return;
+    const below = element.getBoundingClientRect().bottom > area.getBoundingClientRect().bottom;
+    // Measured once when it opens, before the browser paints.
+    if (below) setUp(true);
+  }, []);
+  return (
+    <div ref={box} className={cx('mn-message-overlay', up ? 'mn-message-overlay-up' : null)}>
+      {children}
+    </div>
   );
 }
 

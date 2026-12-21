@@ -205,6 +205,12 @@
   line-height: 1.47;
 }
 
+.mn-message-body :where(a) {
+  color: var(--mn-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .mn-message-note {
   color: var(--mn-muted);
   font-size: 12px;
