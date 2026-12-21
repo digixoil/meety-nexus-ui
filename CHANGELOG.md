@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
 ### Added
 
 - Controls for chats: `ChatLayout` (list, conversation and thread side by side, one pane at a time on

@@ -1,6 +1,6 @@
 {
   "name": "@meety-labs/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "React components, layouts and design tokens for Meety applications. Compiled CSS, no Tailwind setup needed in the application.",
   "license": "MIT",
   "type": "module",
