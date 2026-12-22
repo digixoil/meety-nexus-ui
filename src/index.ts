@@ -52,6 +52,7 @@ export { SplitView } from './components/SplitView.tsx';
 export type { SplitViewProps } from './components/SplitView.tsx';
 export { ThemeScope, themes, useShownTheme } from './theme/theme.tsx';
 export type { Theme } from './theme/theme.tsx';
+export { ZoomScope } from './theme/zoom.tsx';
 export { version } from './version.ts';
 export {
   AddReactionIcon,

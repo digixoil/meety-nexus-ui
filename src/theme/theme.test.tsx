@@ -1,6 +1,6 @@
 import { render, renderHook, screen } from '@testing-library/react';
-import { act } from 'react';
-import { ThemeScope, useShownTheme } from '../index.ts';
+import { act, useState } from 'react';
+import { ThemeScope, useShownTheme, ZoomScope } from '../index.ts';
 
 function fakeSystem(dark: boolean) {
   const listeners = new Set<() => void>();
@@ -53,5 +53,32 @@ describe('theme', () => {
     expect(screen.getByText('Inside').parentElement).toHaveAttribute('data-mn-theme', 'dark');
     expect(document.documentElement).not.toHaveAttribute('data-mn-theme');
     expect(document.documentElement).not.toHaveAttribute('style');
+  });
+});
+
+describe('ZoomScope', () => {
+  it('zooms and fills the window only when it is not 1, without remounting what is inside', () => {
+    let mounts = 0;
+    function Inside() {
+      useState(() => mounts++);
+      return <p>Inside</p>;
+    }
+    const { rerender } = render(
+      <ZoomScope zoom={1}>
+        <Inside />
+      </ZoomScope>,
+    );
+    const scope = screen.getByText('Inside').parentElement;
+    expect(scope).toHaveClass('mn-zoom-off');
+    expect(scope?.style.zoom).toBe('');
+
+    rerender(
+      <ZoomScope zoom={1.3}>
+        <Inside />
+      </ZoomScope>,
+    );
+    expect(screen.getByText('Inside').parentElement).toHaveClass('mn-zoom');
+    expect(screen.getByText('Inside').parentElement?.style.zoom).toBe('1.3');
+    expect(mounts).toBe(1);
   });
 });

@@ -170,7 +170,7 @@
   visibility: hidden;
   padding-top: 3px;
   color: var(--mn-muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--mn-font-scale, 1));
   line-height: 1.6;
   white-space: nowrap;
 }
@@ -190,12 +190,12 @@
   flex-wrap: wrap;
   gap: 8px;
   color: var(--mn-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--mn-font-scale, 1));
 }
 
 .mn-message-author {
   color: var(--mn-text);
-  font-size: 15px;
+  font-size: calc(15px * var(--mn-font-scale, 1));
   font-weight: 750;
 }
 
@@ -213,7 +213,7 @@
 
 .mn-message-note {
   color: var(--mn-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--mn-font-scale, 1));
 }
 
 /* Small buttons at the top end, while the pointer or the focus is on the message. */
@@ -236,16 +236,47 @@
   display: flex;
 }
 
-/* Without a pointer that hovers, the buttons stay. */
+/*
+ * Without a pointer that hovers, a tap chooses the message and shows its buttons in a row below its
+ * text, where they cover nothing. Hover sticks after a tap there, and a tapped button keeps the focus,
+ * so neither shows them; keyboard focus does.
+ */
 @media (hover: none) {
-  .mn-message-actions {
+  .mn-message:hover:not(.mn-message-chosen, :has(:focus-visible)) {
+    background: none;
+  }
+
+  .mn-message:is(:hover, :focus-within) .mn-message-actions {
+    display: none;
+  }
+
+  .mn-message-chosen {
+    background: var(--mn-hover);
+  }
+
+  .mn-message:is(.mn-message-chosen, .mn-message-open, :has(:focus-visible)) .mn-message-actions {
+    display: flex;
+  }
+}
+
+/* Below the text: on touch screens, and where the application keeps them for every message. */
+@media (hover: none) {
+  .mn-message .mn-message-actions {
     position: static;
     grid-column: 2;
-    display: flex;
     justify-self: start;
     margin-top: 4px;
     box-shadow: none;
   }
+}
+
+[data-mn-message-actions='always'] .mn-message .mn-message-actions {
+  position: static;
+  grid-column: 2;
+  display: flex;
+  justify-self: start;
+  margin-top: 4px;
+  box-shadow: none;
 }
 
 .mn-message-action {
@@ -272,6 +303,19 @@
   color: var(--mn-danger);
 }
 
+/* Fingers need larger buttons. */
+@media (pointer: coarse) {
+  .mn-message-action {
+    width: 40px;
+    height: 36px;
+  }
+
+  .mn-message-action svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 /* Threads, days, typing */
 
 .mn-thread-summary {
@@ -282,7 +326,7 @@
   padding: 3px 8px 3px 4px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--mn-font-scale, 1));
 }
 
 .mn-thread-summary:hover {
@@ -310,7 +354,7 @@
   gap: 10px;
   margin: 12px 16px 6px;
   color: var(--mn-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--mn-font-scale, 1));
   font-weight: 700;
 }
 
@@ -334,7 +378,7 @@
   gap: 6px;
   min-height: 20px;
   color: var(--mn-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--mn-font-scale, 1));
 }
 
 .mn-typing-dots {
@@ -461,7 +505,7 @@
 
 .mn-conversation-preview {
   color: var(--mn-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--mn-font-scale, 1));
 }
 
 .mn-conversation-unread .mn-conversation-preview {
@@ -476,7 +520,7 @@
 
 .mn-conversation-time {
   color: var(--mn-muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--mn-font-scale, 1));
   white-space: nowrap;
 }
 
@@ -486,7 +530,7 @@
   border-radius: 10px;
   background: var(--mn-accent);
   color: var(--mn-on-accent);
-  font-size: 11px;
+  font-size: calc(11px * var(--mn-font-scale, 1));
   font-weight: 800;
   text-align: center;
 }
@@ -514,6 +558,6 @@
   border-radius: 12px;
   background: var(--mn-raised);
   color: var(--mn-muted);
-  font-size: 10px;
+  font-size: calc(10px * var(--mn-font-scale, 1));
   font-weight: 800;
 }

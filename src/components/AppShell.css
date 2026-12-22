@@ -170,3 +170,18 @@
     border-radius: 0 0 5px 5px;
   }
 }
+
+/* ZoomScope: viewport units would grow with the zoom, so the shell fills the scope instead. */
+.mn-zoom-off {
+  display: contents;
+}
+
+.mn-zoom {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+}
+
+.mn-zoom .mn-shell {
+  height: 100%;
+}

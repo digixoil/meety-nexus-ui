@@ -6,6 +6,7 @@ import {
   type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 import { bareButton, cx, focusRing } from '../classes.ts';
@@ -143,7 +144,10 @@ export interface MessageRowProps {
   note?: ReactNode;
   /** On its way, or not sent. */
   pending?: boolean;
-  /** Small buttons that appear on hover or focus: MessageAction. */
+  /**
+   * Small buttons: MessageAction. They appear on hover or keyboard focus; without a pointer that
+   * hovers, when the message is tapped, until something else is tapped or one of them is used.
+   */
   actions?: ReactNode;
   /** Over the message, below its actions, such as an EmojiPicker; the actions stay while it is there. */
   overlay?: ReactNode;
@@ -167,15 +171,50 @@ export function MessageRow({
   footer,
   children,
 }: MessageRowProps) {
+  const row = useRef<HTMLElement>(null);
+  const [chosen, setChosen] = useState(false);
+  useEffect(() => {
+    if (!chosen) return;
+    const away = (event: PointerEvent) => {
+      if (!(event.target instanceof Node && row.current?.contains(event.target))) setChosen(false);
+    };
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setChosen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [chosen]);
+
+  // A tap on the message itself chooses it; the CSS shows its buttons only on touch screens.
+  // Keyboards reach the buttons with Tab, so the article needs no key handler of its own.
+  const choose = ({ target }: MouseEvent<HTMLElement>) => {
+    if (!actions || !(target instanceof Element)) return;
+    if (target.closest('.mn-message-actions')) {
+      setChosen(false); // One was used.
+    } else if (
+      !target.closest(interactive) &&
+      !document.getSelection()?.toString() // Not while selecting text.
+    ) {
+      setChosen((was) => !was);
+    }
+  };
+
   return (
     <article
+      ref={row}
       className={cx(
         'mn-message',
         continued && 'mn-message-continued',
         pending && 'mn-message-pending',
         overlay ? 'mn-message-open' : null,
+        chosen && 'mn-message-chosen',
       )}
       aria-label={`${author}, ${time}`}
+      onClick={choose}
     >
       <div className="mn-message-gutter">
         {continued ? (
@@ -194,7 +233,7 @@ export function MessageRow({
             {note && <span className="mn-message-note">{note}</span>}
           </div>
         )}
-        <div className="mn-message-body">
+        <div className="mn-message-body" dir="auto">
           {children}
           {continued && note && <span className="mn-message-note"> {note}</span>}
         </div>
@@ -209,6 +248,10 @@ export function MessageRow({
     </article>
   );
 }
+
+/** What does something of its own when tapped: tapping it does not choose the message. */
+const interactive =
+  'a, button, input, select, textarea, label, summary, [role="button"], .mn-message-overlay';
 
 /** Below the actions; above them if it would leave the scrolling messages at the bottom. */
 function MessageOverlay({ children }: { children: ReactNode }) {
@@ -403,6 +446,7 @@ export function Composer({
         aria-label={label}
         placeholder={placeholder}
         rows={1}
+        dir="auto"
         value={text}
         maxLength={maxLength}
         disabled={disabled}
@@ -478,7 +522,11 @@ export function ConversationItem({
       <span className="mn-conversation-avatars">{avatars}</span>
       <span className="mn-conversation-text">
         <span className="mn-conversation-title">{title}</span>
-        {preview && <span className="mn-conversation-preview">{preview}</span>}
+        {preview && (
+          <span className="mn-conversation-preview" dir="auto">
+            {preview}
+          </span>
+        )}
       </span>
       <span className="mn-conversation-end">
         {time && <span className="mn-conversation-time">{time}</span>}

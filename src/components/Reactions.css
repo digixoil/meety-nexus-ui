@@ -16,7 +16,7 @@
   border-radius: 12px;
   background: var(--mn-surface);
   color: var(--mn-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--mn-font-scale, 1));
   font-weight: 600;
   line-height: 1;
 }
@@ -31,7 +31,7 @@
 }
 
 .mn-reaction-emoji {
-  font-size: 14px;
+  font-size: calc(14px * var(--mn-font-scale, 1));
 }
 
 .mn-reaction-mine {
@@ -71,7 +71,7 @@
 .mn-emoji-group {
   margin: 4px 4px 2px;
   color: var(--mn-muted);
-  font-size: 11px;
+  font-size: calc(11px * var(--mn-font-scale, 1));
   font-weight: 600;
 }
 
@@ -83,7 +83,7 @@
 .mn-emoji {
   height: 34px;
   border-radius: 6px;
-  font-size: 20px;
+  font-size: calc(20px * var(--mn-font-scale, 1));
   line-height: 1;
 }
 
@@ -97,6 +97,17 @@
   top: 18px;
   right: 16px;
   z-index: 2;
+}
+
+/* Below the row where the buttons sit below the text. */
+@media (hover: none) {
+  .mn-message-overlay {
+    top: calc(100% + 4px);
+  }
+}
+
+[data-mn-message-actions='always'] .mn-message-overlay:not(.mn-message-overlay-up) {
+  top: calc(100% + 4px);
 }
 
 .mn-message-overlay-up {

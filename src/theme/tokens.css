@@ -7,6 +7,9 @@
  * scope inside another scope gets its own.
  *
  * The other tokens (`--mn-text-*`, `--mn-radius-*`, ...) do not depend on the theme.
+ *
+ * Every text size is multiplied by `--mn-font-scale` (1 if not set). Set it on the html element: the
+ * tokens are resolved there.
  */
 @custom-variant mn-dark {
   &:where([data-mn-theme='dark']) {
@@ -23,15 +26,15 @@
   --*: initial;
 
   --font-sans: 'Manrope Variable', system-ui, sans-serif;
-  --text-2xs: 10px;
-  --text-xs: 11px;
-  --text-caption: 11.5px;
-  --text-sm: 12px;
-  --text-base: 14px;
-  --text-lg: 18px;
-  --text-xl: 21px;
-  --text-2xl: 26px;
-  --text-avatar: 27px;
+  --text-2xs: calc(10px * var(--mn-font-scale, 1));
+  --text-xs: calc(11px * var(--mn-font-scale, 1));
+  --text-caption: calc(11.5px * var(--mn-font-scale, 1));
+  --text-sm: calc(12px * var(--mn-font-scale, 1));
+  --text-base: calc(14px * var(--mn-font-scale, 1));
+  --text-lg: calc(18px * var(--mn-font-scale, 1));
+  --text-xl: calc(21px * var(--mn-font-scale, 1));
+  --text-2xl: calc(26px * var(--mn-font-scale, 1));
+  --text-avatar: calc(27px * var(--mn-font-scale, 1));
   --font-weight-medium: 650;
   --font-weight-semibold: 680;
   --font-weight-bold: 700;

@@ -59,6 +59,18 @@ including scroll bars, set `data-mn-theme` on the `html` element instead (put `d
 in the HTML, so that the right colours show before the script runs). Keeping the user's choice is up
 to the application; `useShownTheme(theme)` tells whether `light` or `dark` is shown.
 
+### Sizes
+
+For people who need it larger (or smaller):
+
+- **Text**: set `--mn-font-scale` on the `html` element, for example `1.15`; every text size of the
+  components is multiplied by it.
+- **Everything**: `<ZoomScope zoom={1.3}>` around the application enlarges text, buttons, icons and
+  spaces. While it zooms, it fills the window and scrolls by itself, and an `AppShell` inside fills it.
+  Keep it mounted when the zoom changes.
+- **Message buttons**: on touch screens they appear when a message is tapped. With
+  `data-mn-message-actions="always"` on an ancestor, they stay below every message.
+
 ### Tokens
 
 Every value is a CSS variable with the prefix `--mn-`. Colours follow the theme; set them on a theme

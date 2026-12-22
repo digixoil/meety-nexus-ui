@@ -6,6 +6,22 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Added
+
+- Larger or smaller text: every text size is multiplied by `--mn-font-scale`, set on the `html` element.
+- `ZoomScope` enlarges or shrinks everything inside, as the display size of a phone; an `AppShell` inside
+  fills it.
+- `data-mn-message-actions="always"` keeps the buttons of every message visible, below its text.
+
+### Changed
+
+- On touch screens the buttons of a message no longer stay below every message: a tap on the message
+  shows them in a row below its text, until something else is tapped or one of them is used. They are
+  larger where a finger points.
+- The text of a message, the composer and the preview of a conversation take their direction from the
+  text, so Arabic or Hebrew reads from the right.
+- `ConfirmDialog` measures its width and height against the window with percentages instead of viewport units.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

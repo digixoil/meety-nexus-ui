@@ -91,6 +91,61 @@ describe('MessageRow', () => {
   });
 });
 
+describe('MessageRow on a touch screen', () => {
+  function message(onEdit = vi.fn()) {
+    render(
+      <>
+        <MessageRow
+          author="Ann"
+          time="10:02"
+          dateTime="2026-12-22T10:02:00Z"
+          actions={<MessageAction label="Edit" icon="✎" onClick={onEdit} />}
+          footer={<a href="https://example.org">example.org</a>}
+        >
+          شو رأيك؟
+        </MessageRow>
+        <p>Elsewhere</p>
+      </>,
+    );
+    return screen.getByRole('article', { name: 'Ann, 10:02' });
+  }
+
+  it('is chosen by a tap on it, until another tap, a tap elsewhere or Escape', async () => {
+    const row = message();
+    await userEvent.click(screen.getByText('شو رأيك؟'));
+    expect(row).toHaveClass('mn-message-chosen');
+    await userEvent.click(screen.getByText('شو رأيك؟'));
+    expect(row).not.toHaveClass('mn-message-chosen');
+
+    await userEvent.click(row);
+    await userEvent.click(screen.getByText('Elsewhere'));
+    expect(row).not.toHaveClass('mn-message-chosen');
+
+    await userEvent.click(row);
+    await userEvent.keyboard('{Escape}');
+    expect(row).not.toHaveClass('mn-message-chosen');
+  });
+
+  it('is not chosen by a tap on a link, and no longer once a button is used', async () => {
+    const onEdit = vi.fn();
+    const row = message(onEdit);
+    const link = screen.getByRole('link', { name: 'example.org' });
+    link.addEventListener('click', (event) => event.preventDefault());
+    await userEvent.click(link);
+    expect(row).not.toHaveClass('mn-message-chosen');
+
+    await userEvent.click(row);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(onEdit).toHaveBeenCalledOnce();
+    expect(row).not.toHaveClass('mn-message-chosen');
+  });
+
+  it('lets the text choose its direction', () => {
+    message();
+    expect(screen.getByText('شو رأيك؟')).toHaveAttribute('dir', 'auto');
+  });
+});
+
 describe('Threads, days and typing', () => {
   it('opens a thread from its summary', async () => {
     const onOpen = vi.fn();

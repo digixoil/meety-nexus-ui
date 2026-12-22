@@ -1,6 +1,7 @@
 .mn-dialog {
-  width: min(420px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  /* A modal dialog measures percentages against the window, also inside a ZoomScope. */
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
   margin: auto;
   padding: 22px;
   overflow: auto;
