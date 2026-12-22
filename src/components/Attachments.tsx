@@ -10,7 +10,7 @@ export type AttachmentKind = 'image' | 'video' | 'audio' | 'document' | 'archive
  */
 export type AttachmentState = 'ready' | 'uploading' | 'failed' | 'lost';
 
-export interface AttachmentCardProps {
+export interface AttachmentCardProps extends FileActionProps {
   name: string;
   /** Such as "2.4 MB". */
   detail?: string;
@@ -20,6 +20,11 @@ export interface AttachmentCardProps {
   progress?: number;
   /** Where it is downloaded from, when `ready`. The browser saves it with `name`. */
   href?: string;
+  /**
+   * Opens it in a viewer, such as `FileViewer`: the card then opens it, and has buttons to download it
+   * and, with `viewHref`, to open it in a tab.
+   */
+  onOpen?: () => void;
   /** Why it failed. */
   problem?: string;
   /** Such as cancelling an upload, or taking a file out before sending. */
@@ -29,7 +34,18 @@ export interface AttachmentCardProps {
   lostLabel?: string;
 }
 
-/** A file in a message or in the composer: its kind, name and size, and a download when ready. */
+/** The buttons beside a file: open it in a tab of its own, and download it. */
+export interface FileActionProps {
+  /** Where the browser shows it, in a tab of its own; only for files that browsers show. */
+  viewHref?: string;
+  openLabel?: string;
+  downloadLabel?: string;
+}
+
+/**
+ * A file in a message or in the composer: its kind, name and size. Ready, it downloads, or with
+ * `onOpen` opens in a viewer and has buttons to download it and open it in a tab.
+ */
 export function AttachmentCard({
   name,
   detail,
@@ -37,15 +53,23 @@ export function AttachmentCard({
   state = 'ready',
   progress,
   href,
+  onOpen,
+  viewHref,
+  openLabel,
+  downloadLabel = 'Download',
   problem,
   onRemove,
   removeLabel = 'Remove',
   lostLabel = 'Not available',
 }: AttachmentCardProps) {
   const lost = state === 'lost';
+  const ready = state === 'ready';
   const note = lost ? lostLabel : state === 'failed' ? problem : detail;
   const percent =
     progress === undefined ? undefined : Math.round(Math.min(1, Math.max(0, progress)) * 100);
+  const described = (verb: string) => (detail ? `${verb} ${name}, ${detail}` : `${verb} ${name}`);
+  // With a viewer or a tab to open it in, downloading is a button of its own.
+  const separate = ready && href !== undefined && (onOpen !== undefined || viewHref !== undefined);
   const body = (
     <>
       <span className="mn-attachment-icon" aria-hidden="true">
@@ -66,12 +90,21 @@ export function AttachmentCard({
       aria-label={lost ? `${name}, ${lostLabel}` : name}
       aria-disabled={lost || undefined}
     >
-      {state === 'ready' && href ? (
+      {ready && onOpen ? (
+        <button
+          type="button"
+          className={cx(bareButton, focusRing, 'mn-attachment-open')}
+          aria-label={described('Open')}
+          onClick={onOpen}
+        >
+          {body}
+        </button>
+      ) : ready && href && !separate ? (
         <a
           className={cx('mn-attachment-open', focusRing)}
           href={href}
           download={name}
-          aria-label={detail ? `Download ${name}, ${detail}` : `Download ${name}`}
+          aria-label={described(downloadLabel)}
         >
           {body}
           <span className="mn-attachment-download" aria-hidden="true">
@@ -80,6 +113,17 @@ export function AttachmentCard({
         </a>
       ) : (
         <span className="mn-attachment-open">{body}</span>
+      )}
+      {separate && (
+        <span className="mn-attachment-actions">
+          <FileActions
+            name={name}
+            href={href}
+            viewHref={viewHref}
+            openLabel={openLabel}
+            downloadLabel={downloadLabel}
+          />
+        </span>
       )}
       {state === 'uploading' && (
         <progress
@@ -104,68 +148,200 @@ export function AttachmentCard({
   );
 }
 
-export interface ImageAttachmentProps {
-  /** The preview to show. */
+/** Small buttons: open in a tab (with `viewHref`) and download (with `href`). */
+export function FileActions({
+  name,
+  href,
+  viewHref,
+  openLabel = 'Open in new tab',
+  downloadLabel = 'Download',
+}: FileActionProps & { name: string; href?: string | undefined }) {
+  return (
+    <>
+      {viewHref && (
+        <a
+          className={cx('mn-file-action', focusRing)}
+          href={viewHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${openLabel}: ${name}`}
+          title={openLabel}
+        >
+          {openInTabIcon}
+        </a>
+      )}
+      {href && (
+        <a
+          className={cx('mn-file-action', focusRing)}
+          href={href}
+          download={name}
+          aria-label={`${downloadLabel}: ${name}`}
+          title={downloadLabel}
+        >
+          {downloadIcon}
+        </a>
+      )}
+    </>
+  );
+}
+
+interface MediaAttachmentProps extends FileActionProps {
+  /** The picture or video to show. */
   src: string;
   /** Also its text alternative. */
   name: string;
-  /** Of the image, to keep its place before it loads. */
+  /** Of the picture or video, to keep its place before it loads. */
   width?: number;
   height?: number;
-  /** Opens the whole image; without it the preview itself is opened. */
+  /**
+   * Where it opens in a tab, without `onOpen`, and the address of the button that opens it in a tab.
+   * Without it, `src`.
+   */
   href?: string;
+  /** Where it is downloaded from: a button that downloads it. */
+  downloadHref?: string;
+  /** Opens it in a viewer, such as `FileViewer`. A click with a modifier key still opens a tab. */
+  onOpen?: () => void;
   /** Such as "2.4 MB", for the card shown when the preview cannot load. */
   detail?: string;
   lost?: boolean;
   lostLabel?: string;
 }
 
+export type ImageAttachmentProps = MediaAttachmentProps;
+export type VideoAttachmentProps = MediaAttachmentProps;
+
 /**
- * The preview of an image in a message, opened in a tab of its own. If the preview cannot be
- * loaded, the file shows as a card that can still be downloaded; a lost one as a lost card.
+ * The preview of a picture in a message: opens in a viewer with `onOpen`, else in a tab of its own,
+ * with buttons to open it in a tab and download it. If the preview cannot be loaded, the file shows as
+ * a card that can still be downloaded; a lost one as a lost card.
  */
-export function ImageAttachment({
+export function ImageAttachment(props: ImageAttachmentProps) {
+  return (
+    <MediaAttachment kind="image" {...props}>
+      {(onError) => (
+        <img
+          src={props.src}
+          alt={props.name}
+          width={props.width}
+          height={props.height}
+          loading="lazy"
+          decoding="async"
+          onError={onError}
+        />
+      )}
+    </MediaAttachment>
+  );
+}
+
+/**
+ * The preview of a video in a message: its first picture with a play sign. It plays in a viewer with
+ * `onOpen`, else in a tab of its own. Loads only the start of the video until it is played.
+ */
+export function VideoAttachment(props: VideoAttachmentProps) {
+  return (
+    <MediaAttachment kind="video" {...props}>
+      {(onError) => (
+        <>
+          {/* A preview only: it is played in the viewer, with controls and captions there. */}
+          <video
+            src={`${props.src}#t=0.1`}
+            preload="metadata"
+            muted
+            playsInline
+            tabIndex={-1}
+            aria-hidden="true"
+            width={props.width}
+            height={props.height}
+            onError={onError}
+          />
+          <span className="mn-media-play" aria-hidden="true">
+            {playIcon}
+          </span>
+        </>
+      )}
+    </MediaAttachment>
+  );
+}
+
+function MediaAttachment({
+  kind,
   src,
   name,
   width,
   height,
   href,
+  downloadHref,
+  onOpen,
+  viewHref,
+  openLabel,
+  downloadLabel,
   detail,
   lost = false,
   lostLabel,
-}: ImageAttachmentProps) {
+  children,
+}: MediaAttachmentProps & {
+  kind: 'image' | 'video';
+  children: (onError: () => void) => ReactNode;
+}) {
   const [broken, setBroken] = useState(false);
+  const tab = viewHref ?? href ?? src;
   if (lost || broken) {
     return (
       <AttachmentCard
         name={name}
         detail={detail}
-        kind="image"
+        kind={kind}
         state={lost ? 'lost' : 'ready'}
-        href={href ?? src}
+        href={downloadHref ?? href ?? src}
+        viewHref={broken ? undefined : viewHref}
+        openLabel={openLabel}
+        downloadLabel={downloadLabel}
         lostLabel={lostLabel}
       />
     );
   }
   return (
-    <a
-      className={cx('mn-image-attachment', focusRing)}
-      href={href ?? src}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Open ${name}`}
+    <div
+      className={cx('mn-media-attachment', `mn-media-attachment-${kind}`)}
       style={width && height ? { aspectRatio: `${width} / ${height}` } : undefined}
     >
-      <img
-        src={src}
-        alt={name}
-        width={width}
-        height={height}
-        loading="lazy"
-        decoding="async"
-        onError={() => setBroken(true)}
-      />
-    </a>
+      <a
+        className={cx('mn-media-open', focusRing)}
+        href={tab}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open ${name}`}
+        onClick={(event) => {
+          // A modified click keeps the browser's meaning: a tab, a window, a download.
+          if (
+            !onOpen ||
+            event.button !== 0 ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+          event.preventDefault();
+          onOpen();
+        }}
+      >
+        {children(() => setBroken(true))}
+      </a>
+      {(onOpen || downloadHref) && (
+        <span className="mn-media-actions">
+          <FileActions
+            name={name}
+            href={downloadHref}
+            viewHref={onOpen ? tab : undefined}
+            openLabel={openLabel}
+            downloadLabel={downloadLabel}
+          />
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -253,6 +429,27 @@ const lostIcon = svg(
 const downloadIcon = svg(<path d="M12 3v12M7 10l5 5 5-5M5 21h14" />);
 
 const removeIcon = svg(<path d="M18 6 6 18M6 6l12 12" />);
+
+/** A square with an arrow out of it: opens in a tab of its own. */
+const openInTabIcon = svg(
+  <path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" />,
+);
+
+const playIcon = (
+  <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+    <path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" />
+  </svg>
+);
+
+/** The icons of the file viewer. */
+export const viewerIcons = {
+  download: downloadIcon,
+  openInTab: openInTabIcon,
+  close: removeIcon,
+  previous: svg(<path d="m15 18-6-6 6-6" />),
+  next: svg(<path d="m9 18 6-6-6-6" />),
+  kinds: kindIcons,
+};
 
 /** A paper clip: for the button that adds files. */
 export const attachIcon = svg(

@@ -1,0 +1,157 @@
+/* The file viewer: dark whatever the theme, over the whole window. */
+
+.mn-viewer {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(10 10 12 / 0.94);
+  color: #f2f2f3;
+  overflow: hidden;
+}
+
+.mn-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.mn-viewer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.mn-viewer-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 16px;
+}
+
+.mn-viewer-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mn-viewer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(14px * var(--mn-font-scale, 1));
+  font-weight: 650;
+}
+
+.mn-viewer-detail {
+  color: #a9a9b0;
+  font-size: calc(12px * var(--mn-font-scale, 1));
+}
+
+.mn-viewer-actions {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.mn-viewer .mn-file-action {
+  width: 36px;
+  height: 36px;
+  color: #d8d8dc;
+}
+
+.mn-viewer .mn-file-action:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+
+.mn-viewer .mn-file-action svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mn-viewer-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 8px 56px 24px;
+}
+
+.mn-viewer-stage > img,
+.mn-viewer-stage > video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.mn-viewer-audio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: min(100%, 420px);
+}
+
+.mn-viewer-audio audio {
+  width: 100%;
+}
+
+.mn-viewer-audio-icon svg {
+  width: 72px;
+  height: 72px;
+  color: #a9a9b0;
+}
+
+.mn-viewer-failed {
+  color: #a9a9b0;
+}
+
+.mn-viewer-step {
+  position: absolute;
+  inset-block-start: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block-start: -22px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+.mn-viewer-step:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.mn-viewer-step svg {
+  width: 24px;
+  height: 24px;
+}
+
+.mn-viewer-previous {
+  inset-inline-start: 8px;
+}
+
+.mn-viewer-next {
+  inset-inline-end: 8px;
+}
+
+.mn-viewer-step:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 560px) {
+  .mn-viewer-stage {
+    padding-inline: 8px;
+  }
+
+  .mn-viewer-step {
+    inset-block-start: auto;
+    inset-block-end: 12px;
+    margin: 0;
+  }
+}

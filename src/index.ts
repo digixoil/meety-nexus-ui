@@ -3,14 +3,20 @@ export {
   AttachmentCard,
   AttachmentList,
   attachIcon,
+  FileActions,
   ImageAttachment,
+  VideoAttachment,
 } from './components/Attachments.tsx';
 export type {
   AttachmentCardProps,
   AttachmentKind,
   AttachmentState,
+  FileActionProps,
   ImageAttachmentProps,
+  VideoAttachmentProps,
 } from './components/Attachments.tsx';
+export { FileViewer } from './components/FileViewer.tsx';
+export type { FileViewerProps, ViewedFile } from './components/FileViewer.tsx';
 export { AppShell, NavItem, NavRail, TopBar } from './components/AppShell.tsx';
 export type { AppShellProps, NavItemProps } from './components/AppShell.tsx';
 export { Avatar } from './components/Avatar.tsx';

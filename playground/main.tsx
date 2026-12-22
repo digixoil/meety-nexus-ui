@@ -11,6 +11,7 @@ import {
   Banner,
   Button,
   ConfirmDialog,
+  FileViewer,
   EmptyState,
   ErrorMessage,
   FilterChip,
@@ -53,12 +54,17 @@ const samplePicture = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="#7a5" d="M0 0h8v8H0z"/><circle cx="4" cy="4" r="2" fill="#fff"/></svg>',
 )}`;
 
+const secondPicture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="#57a" d="M0 0h8v8H0z"/></svg>',
+)}`;
+
 function Gallery() {
   const [theme, setTheme] = useState<Theme>('system');
   const shown = useShownTheme(theme);
   const [selected, setSelected] = useState('p1');
   const [detail, setDetail] = useState(false);
   const [text, setText] = useState('');
+  const [viewed, setViewed] = useState<number | null>(null);
   const [saved, setSaved] = useState(false);
   const [nativeOpen, setNativeOpen] = useState(false);
   const [sound, setSound] = useState(true);
@@ -227,7 +233,21 @@ function Gallery() {
                   </div>
                   <SectionHeading>Files</SectionHeading>
                   <AttachmentList>
-                    <ImageAttachment src={samplePicture} name="picture.svg" width={8} height={8} />
+                    <ImageAttachment
+                      src={samplePicture}
+                      name="picture.svg"
+                      width={8}
+                      height={8}
+                      downloadHref={samplePicture}
+                      onOpen={() => setViewed(0)}
+                    />
+                    <ImageAttachment
+                      src={secondPicture}
+                      name="second.svg"
+                      width={8}
+                      height={8}
+                      onOpen={() => setViewed(1)}
+                    />
                     <AttachmentCard
                       name="Plan for the year.pdf"
                       detail="2.4 MB"
@@ -241,6 +261,22 @@ function Gallery() {
                       state="lost"
                     />
                   </AttachmentList>
+                  <FileViewer
+                    files={[
+                      {
+                        key: '1',
+                        name: 'picture.svg',
+                        detail: '1 kB',
+                        kind: 'image',
+                        src: samplePicture,
+                        downloadHref: samplePicture,
+                      },
+                      { key: '2', name: 'second.svg', kind: 'image', src: secondPicture },
+                    ]}
+                    index={viewed}
+                    onIndex={setViewed}
+                    onClose={() => setViewed(null)}
+                  />
                   <Composer
                     label="New message"
                     onSend={() => setFiles([])}

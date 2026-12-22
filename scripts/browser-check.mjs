@@ -225,6 +225,32 @@ try {
   check('native: a click beside the dialog cancels', !(await dialog.isVisible()));
   if (await dialog.isVisible()) await page.keyboard.press('Escape');
 
+  // The file viewer: over the page, the arrows go to the next file, Escape gives the focus back.
+  const preview = page.getByRole('link', { name: 'Open picture.svg' });
+  await preview.click();
+  const viewer = page.getByRole('dialog', { name: 'Files: picture.svg' });
+  await viewer.waitFor();
+  const start = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  check('viewer: focus starts on Close', start === 'Close', start);
+  const covers = await viewer.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return box.width >= innerWidth - 1 && box.height >= innerHeight - 1;
+  });
+  check('viewer: covers the window', covers);
+  await page.keyboard.press('ArrowRight');
+  const next = await page
+    .getByRole('dialog', { name: 'Files: second.svg' })
+    .waitFor({ timeout: 2000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  check('viewer: an arrow goes to the next file', next);
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+  const back = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  check('viewer: Escape closes and the focus returns', back === 'Open picture.svg', back);
+
   // The frame of the search field shows the focus like every other control.
   const search = page.getByRole('searchbox').first();
   await search.focus();
