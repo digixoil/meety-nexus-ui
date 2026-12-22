@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Added
 
 - Larger or smaller text: every text size is multiplied by `--mn-font-scale`, set on the `html` element.
