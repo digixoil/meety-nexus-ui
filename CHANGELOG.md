@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
 ### Added
 
 - `FileViewer`: shows pictures and plays video and sound over the whole window, dark in every theme, one at a time;
