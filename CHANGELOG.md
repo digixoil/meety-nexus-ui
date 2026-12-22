@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
 ### Added
 
 - `AttachmentCard`, `ImageAttachment` and `AttachmentList`: files in messages and in the composer. A card shows the kind,
