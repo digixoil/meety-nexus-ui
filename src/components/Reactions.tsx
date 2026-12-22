@@ -127,7 +127,43 @@ export interface EmojiPickerProps {
   groups?: readonly EmojiGroup[];
 }
 
-/** A small panel of emoji. It takes the focus; arrows move between them. */
+/** Emoji in a row of the picker: as `.mn-emoji-grid` in Reactions.css. */
+const columns = 8;
+
+/** The buttons of the picker in its rows, as they are shown: each group starts a new row. */
+function rowsOf(panel: HTMLElement): HTMLButtonElement[][] {
+  return [...panel.querySelectorAll('.mn-emoji-grid')].flatMap((grid) => {
+    const buttons = [...grid.querySelectorAll<HTMLButtonElement>('button')];
+    return Array.from({ length: Math.ceil(buttons.length / columns) }, (_, row) =>
+      buttons.slice(row * columns, (row + 1) * columns),
+    );
+  });
+}
+
+/** The button an arrow key leads to: left and right through all, up and down to the same column. */
+function nextButton(panel: HTMLElement, key: string): HTMLButtonElement | undefined {
+  const rows = rowsOf(panel);
+  const focused = document.activeElement;
+  const row = rows.findIndex((buttons) => buttons.some((button) => button === focused));
+  const current = rows[row];
+  if (!current) return rows[0]?.[0];
+  const column = current.findIndex((button) => button === focused);
+  const clamp = (at: number, length: number) => Math.min(length - 1, Math.max(0, at));
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    const all = rows.flat();
+    const at = all.findIndex((button) => button === focused) + (key === 'ArrowRight' ? 1 : -1);
+    return all[clamp(at, all.length)];
+  }
+  const target = rows[clamp(row + (key === 'ArrowDown' ? 1 : -1), rows.length)] ?? current;
+  return target[Math.min(column, target.length - 1)];
+}
+
+const arrows = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
+
+/**
+ * A small panel of emoji. It takes the focus, and gives it back to where it was when it closes;
+ * arrows move between the emoji as they are shown.
+ */
 export function EmojiPicker({ onPick, onClose, groups = defaultEmoji }: EmojiPickerProps) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -136,12 +172,18 @@ export function EmojiPicker({ onPick, onClose, groups = defaultEmoji }: EmojiPic
   });
 
   useEffect(() => {
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panel.current?.querySelector<HTMLButtonElement>('button')?.focus();
     const outside = (event: PointerEvent) => {
-      if (!panel.current?.contains(event.target as Node)) close.current();
+      if (!(event.target instanceof Node && panel.current?.contains(event.target))) close.current();
     };
     document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      // Its buttons are gone: back to the button that opened it, unless the user went elsewhere.
+      const lost = document.activeElement === null || document.activeElement === document.body;
+      if (lost && before?.isConnected) before.focus();
+    };
   }, []);
 
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -150,17 +192,8 @@ export function EmojiPicker({ onPick, onClose, groups = defaultEmoji }: EmojiPic
       onClose();
       return;
     }
-    const steps: Record<string, number> = {
-      ArrowRight: 1,
-      ArrowLeft: -1,
-      ArrowDown: 8,
-      ArrowUp: -8,
-    };
-    const step = steps[event.key];
-    if (step === undefined) return;
-    const buttons = [...(panel.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
-    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    const next = buttons[Math.min(buttons.length - 1, Math.max(0, at + step))];
+    if (!arrows.has(event.key) || !panel.current) return;
+    const next = nextButton(panel.current, event.key);
     if (next) {
       event.preventDefault();
       next.focus();

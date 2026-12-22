@@ -414,7 +414,8 @@ export function Composer({
     setText('');
   }
 
-  useEffect(() => {
+  // Before the browser paints, so that the field does not jump.
+  useLayoutEffect(() => {
     const element = field.current;
     if (element) {
       element.style.height = 'auto';

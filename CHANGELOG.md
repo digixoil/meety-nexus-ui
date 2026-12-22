@@ -6,6 +6,12 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Fixed
+
+- `EmojiPicker`: up and down keep the column as shown, also in groups whose last row is short, and closing
+  gives the focus back to where it was.
+- `Composer` grows with its text before the browser paints, so the field no longer jumps.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added
