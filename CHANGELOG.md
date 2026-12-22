@@ -6,6 +6,18 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Added
+
+- `AttachmentCard`, `ImageAttachment` and `AttachmentList`: files in messages and in the composer. A card shows the kind,
+  name and size and downloads the file; while uploading it shows the progress, a failed one says why, and a lost one stays
+  in its place, greyed, and cannot be opened. An image preview falls back to a card when it cannot load.
+- `Composer`: `onAttach` adds a button for files and takes files that are dropped on it or pasted into it; `files` shows
+  them above the field; with `attached` it sends without text, and `waiting` holds sending back.
+
+### Changed
+
+- The chat components are in modules of their own; imports from the package stay the same.
+
 ## [0.5.1] - 2026-12-22
 
 ### Fixed

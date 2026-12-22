@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { History, Info, Phone, Search, Settings, Star, Users, Video } from 'lucide-react';
 import {
   AppShell,
+  AttachmentCard,
+  AttachmentList,
+  Composer,
+  ImageAttachment,
   Avatar,
   Banner,
   Button,
@@ -58,6 +62,7 @@ function Gallery() {
   const [saved, setSaved] = useState(false);
   const [nativeOpen, setNativeOpen] = useState(false);
   const [sound, setSound] = useState(true);
+  const [files, setFiles] = useState<string[]>([]);
   const [tone, setTone] = useState('chime');
   const [missedOnly, setMissedOnly] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -220,6 +225,47 @@ function Gallery() {
                       </FilterChip>
                     ))}
                   </div>
+                  <SectionHeading>Files</SectionHeading>
+                  <AttachmentList>
+                    <ImageAttachment src={samplePicture} name="picture.svg" width={8} height={8} />
+                    <AttachmentCard
+                      name="Plan for the year.pdf"
+                      detail="2.4 MB"
+                      kind="document"
+                      href={samplePicture}
+                    />
+                    <AttachmentCard
+                      name="Old notes.zip"
+                      detail="1 MB"
+                      kind="archive"
+                      state="lost"
+                    />
+                  </AttachmentList>
+                  <Composer
+                    label="New message"
+                    onSend={() => setFiles([])}
+                    onAttach={(chosen) =>
+                      setFiles((was) => [...was, ...chosen.map(({ name }) => name)])
+                    }
+                    attached={files.length > 0}
+                    files={
+                      files.length > 0 && (
+                        <AttachmentList>
+                          {files.map((name, index) => (
+                            <AttachmentCard
+                              key={`${name}-${index}`}
+                              name={name}
+                              state="uploading"
+                              progress={0.5}
+                              onRemove={() =>
+                                setFiles((was) => was.filter((_, at) => at !== index))
+                              }
+                            />
+                          ))}
+                        </AttachmentList>
+                      )
+                    }
+                  />
                   <SectionHeading>Ringing</SectionHeading>
                   <ItemRow
                     title="Sound for incoming calls"

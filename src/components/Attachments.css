@@ -1,0 +1,175 @@
+/* Files in messages and in the composer. */
+
+.mn-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mn-attachment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(100%, 300px);
+  min-width: 0;
+  border: 1px solid var(--mn-border);
+  border-radius: 8px;
+  background: var(--mn-surface);
+  overflow: hidden;
+}
+
+.mn-attachment-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  color: var(--mn-text);
+  text-decoration: none;
+}
+
+a.mn-attachment-open:hover {
+  background: var(--mn-hover);
+}
+
+.mn-attachment-icon,
+.mn-attachment-download,
+.mn-attachment-remove {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+
+.mn-attachment-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--mn-raised);
+  color: var(--mn-accent);
+}
+
+.mn-attachment-icon svg,
+.mn-attachment-download svg,
+.mn-attachment-remove svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mn-attachment-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mn-attachment-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(14px * var(--mn-font-scale, 1));
+}
+
+.mn-attachment-detail {
+  color: var(--mn-muted);
+  font-size: calc(12px * var(--mn-font-scale, 1));
+}
+
+.mn-attachment-download {
+  color: var(--mn-muted);
+}
+
+.mn-attachment-remove {
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 4px;
+  border-radius: 6px;
+  color: var(--mn-muted);
+}
+
+.mn-attachment-remove:hover {
+  background: var(--mn-hover);
+  color: var(--mn-text);
+}
+
+.mn-attachment-progress {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 3px;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  accent-color: var(--mn-accent);
+}
+
+.mn-attachment-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.mn-attachment-progress::-webkit-progress-value {
+  background: var(--mn-accent);
+}
+
+.mn-attachment-progress::-moz-progress-bar {
+  background: var(--mn-accent);
+}
+
+.mn-attachment-failed {
+  border-color: var(--mn-danger);
+}
+
+.mn-attachment-failed .mn-attachment-detail {
+  color: var(--mn-danger);
+}
+
+/* Lost: in its place, greyed, and it cannot be opened. */
+.mn-attachment-lost {
+  border-style: dashed;
+  background: var(--mn-raised);
+}
+
+.mn-attachment-lost .mn-attachment-icon {
+  background: transparent;
+  color: var(--mn-muted);
+}
+
+.mn-attachment-lost .mn-attachment-name {
+  color: var(--mn-muted);
+  text-decoration: line-through;
+}
+
+.mn-image-attachment {
+  display: block;
+  max-width: min(100%, 320px);
+  max-height: 240px;
+  border: 1px solid var(--mn-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--mn-raised);
+}
+
+.mn-image-attachment img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+/* The composer: files above the field, and a frame while files are dragged over it. */
+.mn-composer-files {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.mn-composer-files .mn-attachments {
+  margin-top: 0;
+}
+
+.mn-composer-dropping {
+  border-color: var(--mn-accent);
+  border-style: dashed;
+  background: var(--mn-selected);
+}

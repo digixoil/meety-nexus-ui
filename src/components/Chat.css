@@ -426,6 +426,7 @@
 
 .mn-composer {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 6px;
   padding: 6px 6px 6px 12px;

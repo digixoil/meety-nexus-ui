@@ -1,32 +1,40 @@
 // Public API. Import from '@meety-labs/ui' only; files inside the package are no part of it.
+export {
+  AttachmentCard,
+  AttachmentList,
+  attachIcon,
+  ImageAttachment,
+} from './components/Attachments.tsx';
+export type {
+  AttachmentCardProps,
+  AttachmentKind,
+  AttachmentState,
+  ImageAttachmentProps,
+} from './components/Attachments.tsx';
 export { AppShell, NavItem, NavRail, TopBar } from './components/AppShell.tsx';
 export type { AppShellProps, NavItemProps } from './components/AppShell.tsx';
 export { Avatar } from './components/Avatar.tsx';
 export type { AvatarProps } from './components/Avatar.tsx';
 export { Button, ButtonLink } from './components/Button.tsx';
 export type { ButtonLinkProps, ButtonProps, ButtonVariant } from './components/Button.tsx';
+export { ChatLayout, ChatPane } from './components/ChatLayout.tsx';
+export type { ChatLayoutProps, ChatPaneProps } from './components/ChatLayout.tsx';
+export { Composer } from './components/Composer.tsx';
+export type { ComposerProps } from './components/Composer.tsx';
+export { AvatarStack, ConversationItem } from './components/ConversationItem.tsx';
+export type { AvatarStackProps, ConversationItemProps } from './components/ConversationItem.tsx';
 export {
-  AvatarStack,
-  ChatLayout,
-  ChatPane,
-  Composer,
-  ConversationItem,
   DayDivider,
   MessageAction,
   MessageRow,
   ThreadSummary,
   TypingIndicator,
-} from './components/Chat.tsx';
+} from './components/MessageRow.tsx';
 export type {
-  AvatarStackProps,
-  ChatLayoutProps,
-  ChatPaneProps,
-  ComposerProps,
-  ConversationItemProps,
   MessageActionProps,
   MessageRowProps,
   ThreadSummaryProps,
-} from './components/Chat.tsx';
+} from './components/MessageRow.tsx';
 export { ConfirmDialog } from './components/ConfirmDialog.tsx';
 export type { ConfirmDialogProps } from './components/ConfirmDialog.tsx';
 export { Banner, EmptyState, ErrorMessage, Hint } from './components/Feedback.tsx';
