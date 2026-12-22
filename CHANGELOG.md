@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-22
+
 ### Fixed
 
 - `EmojiPicker`: up and down keep the column as shown, also in groups whose last row is short, and closing
