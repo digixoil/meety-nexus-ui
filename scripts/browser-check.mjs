@@ -125,6 +125,30 @@ try {
     lightVariant === 'rgb(15, 118, 110) 750 12px 12px',
     `${lightVariant}; before: ${variant}`,
   );
+  const messageSizes = await page.evaluate(() => {
+    // The playground shows no messages: the rules are measured on elements of their own.
+    const holder = document.createElement('div');
+    const body = document.createElement('div');
+    const author = document.createElement('span');
+    body.className = 'mn-message-body';
+    author.className = 'mn-message-author';
+    holder.append(body, author);
+    document.body.append(holder);
+    const sizes = () => [body, author].map((element) => getComputedStyle(element).fontSize);
+    const before = sizes();
+    document.body.style.setProperty('--mn-message-scale', '2');
+    const after = sizes();
+    document.body.style.removeProperty('--mn-message-scale');
+    holder.remove();
+    return { before, after };
+  });
+  check(
+    'the message scale enlarges what people write, and nothing else',
+    !!messageSizes &&
+      parseFloat(messageSizes.after[0]) === 2 * parseFloat(messageSizes.before[0]) &&
+      messageSizes.after[1] === messageSizes.before[1],
+    JSON.stringify(messageSizes),
+  );
   const bodyFont = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
   check('the page itself keeps the host font', bodyFont.includes('Georgia'), bodyFont);
 

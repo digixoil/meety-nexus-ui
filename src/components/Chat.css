@@ -199,7 +199,9 @@
   font-weight: 750;
 }
 
+/* `--mn-message-scale` enlarges what people write, beyond the text of the page. */
 .mn-message-body {
+  font-size: calc(1em * var(--mn-message-scale, 1));
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   line-height: 1.47;
@@ -450,6 +452,7 @@
   background: transparent;
   color: var(--mn-text);
   font: inherit;
+  font-size: calc(1em * var(--mn-message-scale, 1));
   line-height: 1.4;
   resize: none;
 }

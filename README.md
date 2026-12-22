@@ -65,6 +65,8 @@ For people who need it larger (or smaller):
 
 - **Text**: set `--mn-font-scale` on the `html` element, for example `1.15`; every text size of the
   components is multiplied by it.
+- **Messages**: `--mn-message-scale` on an ancestor, for example `1.3`, enlarges the text of messages and of the
+  composer on top of that, and nothing else.
 - **Everything**: `<ZoomScope zoom={1.3}>` around the application enlarges text, buttons, icons and
   spaces. While it zooms, it fills the window and scrolls by itself, and an `AppShell` inside fills it.
   Keep it mounted when the zoom changes.
