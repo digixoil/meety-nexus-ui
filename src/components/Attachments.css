@@ -57,6 +57,16 @@ a.mn-attachment-open:hover {
   height: 18px;
 }
 
+.mn-attachment-preview {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-block: -4px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--mn-raised);
+}
+
 .mn-attachment-text {
   flex: 1;
   min-width: 0;

@@ -13,6 +13,7 @@ of the API, also when the types stay the same.
   focus returns. A file that cannot be shown says so and can still be downloaded.
 - `VideoAttachment`: the preview of a video, its first picture with a play sign; it loads only the start of the video.
 - `FileActions`: the buttons to open a file in a tab and to download it.
+- `AttachmentCard`: `preview` shows a small picture in place of the icon, such as of a picture chosen to send.
 - `ImageAttachment` and `VideoAttachment`: `onOpen` opens a viewer (a click with a modifier key still opens a tab),
   `downloadHref` adds a download button; the buttons show on hover and focus, and always on touch screens.
 - `AttachmentCard`: `onOpen` opens the file in a viewer, and `viewHref` adds a button to open it in a tab; the card then

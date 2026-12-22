@@ -18,6 +18,8 @@ export interface AttachmentCardProps extends FileActionProps {
   state?: AttachmentState;
   /** From 0 to 1 while uploading; without it the progress has no known end. */
   progress?: number;
+  /** A small picture of it, in place of the icon of its kind: such as a picture chosen to send. */
+  preview?: string;
   /** Where it is downloaded from, when `ready`. The browser saves it with `name`. */
   href?: string;
   /**
@@ -52,6 +54,7 @@ export function AttachmentCard({
   kind = 'file',
   state = 'ready',
   progress,
+  preview,
   href,
   onOpen,
   viewHref,
@@ -72,9 +75,13 @@ export function AttachmentCard({
   const separate = ready && href !== undefined && (onOpen !== undefined || viewHref !== undefined);
   const body = (
     <>
-      <span className="mn-attachment-icon" aria-hidden="true">
-        {lost ? lostIcon : kindIcons[kind]}
-      </span>
+      {preview && !lost ? (
+        <img className="mn-attachment-preview" src={preview} alt="" />
+      ) : (
+        <span className="mn-attachment-icon" aria-hidden="true">
+          {lost ? lostIcon : kindIcons[kind]}
+        </span>
+      )}
       <span className="mn-attachment-text">
         <span className="mn-attachment-name" dir="auto">
           {name}

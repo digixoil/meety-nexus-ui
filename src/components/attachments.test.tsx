@@ -111,3 +111,28 @@ test("composer: without onAttach there is no button, and pasted files stay the b
   });
   expect(pasted).toBe(true); // Not prevented.
 });
+
+test('a file can show a small picture of itself in place of its icon, but not when lost', () => {
+  const { container, rerender } = render(
+    <AttachmentCard
+      name="beach.png"
+      kind="image"
+      state="uploading"
+      preview="data:image/png;base64,AA=="
+    />,
+  );
+  expect(container.querySelector('img.mn-attachment-preview')).toHaveAttribute(
+    'src',
+    'data:image/png;base64,AA==',
+  );
+  expect(container.querySelector('.mn-attachment-icon')).toBeNull();
+  rerender(
+    <AttachmentCard
+      name="beach.png"
+      kind="image"
+      state="lost"
+      preview="data:image/png;base64,AA=="
+    />,
+  );
+  expect(container.querySelector('img')).toBeNull();
+});
