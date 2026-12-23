@@ -151,6 +151,14 @@ a.mn-attachment-open:hover {
 }
 
 /* Pictures and videos: the preview opens them, small buttons in its corner. */
+/* A preview that could not load: its card, and Retry. */
+.mn-media-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .mn-media-attachment {
   position: relative;
   max-width: min(100%, 320px);

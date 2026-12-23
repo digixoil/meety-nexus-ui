@@ -25,6 +25,8 @@ export { Button, ButtonLink } from './components/Button.tsx';
 export type { ButtonLinkProps, ButtonProps, ButtonVariant } from './components/Button.tsx';
 export { ChatLayout, ChatPane } from './components/ChatLayout.tsx';
 export type { ChatLayoutProps, ChatPaneProps } from './components/ChatLayout.tsx';
+export { AttachButtons } from './components/AttachButtons.tsx';
+export type { AttachButtonsProps } from './components/AttachButtons.tsx';
 export { Composer } from './components/Composer.tsx';
 export type { ComposerProps } from './components/Composer.tsx';
 export { AvatarStack, ConversationItem } from './components/ConversationItem.tsx';

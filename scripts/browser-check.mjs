@@ -270,6 +270,58 @@ try {
       () => false,
     );
   check('viewer: an arrow goes to the next file', next);
+
+  // Large pictures fit whole between the bar and the bottom, in every window; small ones keep their size.
+  // Each size on a page of its own: the playground lays itself out anew for small windows.
+  for (const [width, height] of [
+    [1100, 700],
+    [360, 640],
+    [640, 360],
+  ]) {
+    const sized = await browser.newPage({ viewport: { width, height } });
+    await sized.goto(`http://127.0.0.1:${port}/`);
+    // On a phone the list comes first; choosing someone shows the conversation with the pictures.
+    const open = sized.getByRole('link', { name: 'Open picture.svg' });
+    if (!(await open.isVisible())) {
+      await sized.getByRole('button', { name: 'Ann Example', exact: true }).click();
+    }
+    await open.click();
+    for (const name of ['second.svg', 'tall.svg', 'wide.svg', 'small.svg']) {
+      await sized.getByRole('button', { name: 'Next' }).click();
+      const dialog = sized.getByRole('dialog', { name: `Files: ${name}` });
+      await dialog.waitFor({ timeout: 2000 });
+      const picture = dialog.getByRole('img', { name });
+      await picture.evaluate((element) => element.decode());
+      const {
+        inside,
+        width: shown,
+        natural,
+      } = await picture.evaluate((element) => {
+        const stage = element.parentElement.getBoundingClientRect();
+        const box = element.getBoundingClientRect();
+        return {
+          inside:
+            box.top >= stage.top - 0.5 &&
+            box.bottom <= stage.bottom + 0.5 &&
+            box.left >= stage.left - 0.5 &&
+            box.right <= stage.right + 0.5 &&
+            element.parentElement.scrollHeight <= element.parentElement.clientHeight,
+          width: box.width,
+          natural: element.naturalWidth,
+        };
+      });
+      if (name === 'small.svg') {
+        check(
+          `viewer ${width}×${height}: small.svg is not enlarged`,
+          shown === natural,
+          `${shown}`,
+        );
+      } else if (name !== 'second.svg') {
+        check(`viewer ${width}×${height}: ${name} fits whole`, inside);
+      }
+    }
+    await sized.close();
+  }
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'detached' });
   const back = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));

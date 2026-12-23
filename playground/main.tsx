@@ -54,6 +54,15 @@ const samplePicture = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="#7a5" d="M0 0h8v8H0z"/><circle cx="4" cy="4" r="2" fill="#fff"/></svg>',
 )}`;
 
+/** Larger than any window, one way or the other; and one smaller than every window. */
+const sized = (width: number, height: number, fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><path fill="${fill}" d="M0 0h${width}v${height}H0z"/></svg>`,
+  )}`;
+const tallPicture = sized(1200, 5000, '#a75');
+const widePicture = sized(5000, 1200, '#5a7');
+const smallPicture = sized(40, 40, '#75a');
+
 const secondPicture = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="#57a" d="M0 0h8v8H0z"/></svg>',
 )}`;
@@ -272,6 +281,9 @@ function Gallery() {
                         downloadHref: samplePicture,
                       },
                       { key: '2', name: 'second.svg', kind: 'image', src: secondPicture },
+                      { key: '3', name: 'tall.svg', kind: 'image', src: tallPicture },
+                      { key: '4', name: 'wide.svg', kind: 'image', src: widePicture },
+                      { key: '5', name: 'small.svg', kind: 'image', src: smallPicture },
                     ]}
                     index={viewed}
                     onIndex={setViewed}

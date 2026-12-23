@@ -128,3 +128,57 @@ test('a file that cannot be shown says so and can still be downloaded', () => {
   expect(screen.getByRole('status')).toHaveTextContent('This file cannot be shown here.');
   expect(screen.getByRole('link', { name: 'Download: beach.png' })).toBeInTheDocument();
 });
+
+test('a preview that failed loads from another address, and again with Retry', async () => {
+  const { rerender, container } = render(<ImageAttachment src="/f/1?a" name="cat.png" />);
+  fireEvent.error(screen.getByRole('img', { name: 'cat.png' }));
+  expect(screen.queryByRole('img')).toBeNull();
+  rerender(<ImageAttachment src="/f/1?b" name="cat.png" />);
+  expect(screen.getByRole('img', { name: 'cat.png' })).toHaveAttribute('src', '/f/1?b');
+
+  fireEvent.error(screen.getByRole('img', { name: 'cat.png' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(screen.getByRole('img', { name: 'cat.png' })).toHaveAttribute('src', '/f/1?b');
+
+  rerender(<VideoAttachment src="/f/2?a" name="clip.mp4" />);
+  const video = () => container.querySelector('video');
+  if (!video()) throw new Error('no video');
+  fireEvent.error(video() as HTMLVideoElement);
+  expect(video()).toBeNull();
+  rerender(<VideoAttachment src="/f/2?b" name="clip.mp4" />);
+  expect(video()).toHaveAttribute('src', '/f/2?b#t=0.1');
+});
+
+test('in the viewer a file that failed loads again with Retry, or from another address', async () => {
+  render(<Viewer />);
+  fireEvent.error(screen.getByRole('img', { name: 'beach.png' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(screen.getByRole('img', { name: 'beach.png' })).toBeInTheDocument();
+
+  fireEvent.error(screen.getByRole('img', { name: 'beach.png' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Previous' }));
+  expect(screen.getByRole('status')).toHaveTextContent('This file cannot be shown here.'); // Same address.
+});
+
+test('the focus goes back to where it was, also when the viewer opens again', async () => {
+  function Page() {
+    const [index, setIndex] = useState<number | null>(null);
+    return (
+      <>
+        <button type="button" onClick={() => setIndex(0)}>
+          Show
+        </button>
+        <FileViewer files={files} index={index} onIndex={setIndex} onClose={() => setIndex(null)} />
+      </>
+    );
+  }
+  render(<Page />);
+  const show = screen.getByRole('button', { name: 'Show' });
+  for (let round = 0; round < 2; round++) {
+    await userEvent.click(show);
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(show).toHaveFocus();
+  }
+});

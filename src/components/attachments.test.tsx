@@ -136,3 +136,37 @@ test('a file can show a small picture of itself in place of its icon, but not wh
   );
   expect(container.querySelector('img')).toBeNull();
 });
+
+function pointer(coarse: boolean) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: coarse && query === '(pointer: coarse)',
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+}
+
+test('on a touch screen there are buttons for photos and videos and for files; with a mouse one', () => {
+  try {
+    pointer(true);
+    const onAttach = vi.fn();
+    const { container, unmount } = render(
+      <Composer label="New message" onSend={() => undefined} onAttach={onAttach} />,
+    );
+    expect(screen.getByRole('button', { name: 'Photos and videos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Files' })).toBeInTheDocument();
+    const inputs = [...container.querySelectorAll<HTMLInputElement>('input[type="file"]')];
+    expect(inputs.map((input) => input.getAttribute('accept'))).toEqual(['image/*,video/*', null]);
+    fireEvent.change(inputs[0] as HTMLInputElement, { target: { files: [file('a.jpg')] } });
+    expect(onAttach).toHaveBeenLastCalledWith([expect.objectContaining({ name: 'a.jpg' })]);
+    unmount();
+
+    pointer(false);
+    render(<Composer label="New message" onSend={() => undefined} onAttach={onAttach} />);
+    expect(
+      screen.getAllByRole('button').map((button) => button.getAttribute('aria-label')),
+    ).not.toContain('Photos and videos');
+    expect(screen.getByRole('button', { name: 'Attach files' })).toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

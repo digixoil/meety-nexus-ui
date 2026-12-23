@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { bareButton, cx, focusRing } from '../classes.ts';
 import { FileActions, viewerIcons } from './Attachments.tsx';
+import { Button } from './Button.tsx';
 
 /** A file that the viewer shows or plays. */
 export interface ViewedFile {
@@ -32,6 +33,8 @@ export interface FileViewerProps {
   downloadLabel?: string;
   /** Said when the file cannot be shown or played here. */
   failedLabel?: string;
+  /** Loads a file that failed again, from the same address. */
+  retryLabel?: string;
   /** Names the viewer: "Files". */
   label?: string;
 }
@@ -52,12 +55,16 @@ export function FileViewer({
   openLabel,
   downloadLabel,
   failedLabel = 'This file cannot be shown here.',
+  retryLabel = 'Retry',
   label = 'Files',
 }: FileViewerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const open = index !== null && index >= 0 && index < files.length;
+  /** Which file at which address failed: another address, or another file, loads again. */
   const [failed, setFailed] = useState<string | null>(null);
+  /** Raised by Retry, so that the same address loads anew. */
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const element = dialog.current;
@@ -106,8 +113,10 @@ export function FileViewer({
       onClose();
     }
   };
-  const broken = failed === file.key;
-  const fail = () => setFailed(file.key);
+  const source = `${file.key}\n${file.src}`;
+  const broken = failed === source;
+  const fail = () => setFailed(source);
+  const key = `${file.key}-${attempt}`;
 
   return (
     <dialog
@@ -155,20 +164,30 @@ export function FileViewer({
       </header>
       <div className="mn-viewer-stage" onClick={beside}>
         {broken ? (
-          <p className="mn-viewer-failed" role="status">
-            {failedLabel}
-          </p>
+          <div className="mn-viewer-failed">
+            <p className="mn-viewer-failed-text" role="status">
+              {failedLabel}
+            </p>
+            <Button
+              onClick={() => {
+                setFailed(null);
+                setAttempt((count) => count + 1);
+              }}
+            >
+              {retryLabel}
+            </Button>
+          </div>
         ) : file.kind === 'image' ? (
-          <img key={file.key} src={file.src} alt={file.name} onError={fail} />
+          <img key={key} src={file.src} alt={file.name} onError={fail} />
         ) : file.kind === 'video' ? (
-          <video key={file.key} src={file.src} controls autoPlay playsInline onError={fail} />
+          <video key={key} src={file.src} controls autoPlay playsInline onError={fail} />
         ) : (
           <div className="mn-viewer-audio">
             <span className="mn-viewer-audio-icon" aria-hidden="true">
               {viewerIcons.kinds.audio}
             </span>
             <audio
-              key={file.key}
+              key={key}
               src={file.src}
               controls
               autoPlay

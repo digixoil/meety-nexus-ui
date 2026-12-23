@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { bareButton, cx, focusRing } from '../classes.ts';
+import { Button } from './Button.tsx';
 
 /** Chooses the icon of a file. */
 export type AttachmentKind = 'image' | 'video' | 'audio' | 'document' | 'archive' | 'file';
@@ -213,6 +214,8 @@ interface MediaAttachmentProps extends FileActionProps {
   detail?: string;
   lost?: boolean;
   lostLabel?: string;
+  /** Loads the preview that failed again, from the same address. */
+  retryLabel?: string;
 }
 
 export type ImageAttachmentProps = MediaAttachmentProps;
@@ -286,15 +289,20 @@ function MediaAttachment({
   detail,
   lost = false,
   lostLabel,
+  retryLabel = 'Retry',
   children,
 }: MediaAttachmentProps & {
   kind: 'image' | 'video';
   children: (onError: () => void) => ReactNode;
 }) {
-  const [broken, setBroken] = useState(false);
+  /** The address that failed: another one loads. */
+  const [failed, setFailed] = useState<string | null>(null);
+  /** Raised by Retry, so that the same address loads anew. */
+  const [attempt, setAttempt] = useState(0);
+  const broken = failed === src;
   const tab = viewHref ?? href ?? src;
   if (lost || broken) {
-    return (
+    const card = (
       <AttachmentCard
         name={name}
         detail={detail}
@@ -306,6 +314,21 @@ function MediaAttachment({
         downloadLabel={downloadLabel}
         lostLabel={lostLabel}
       />
+    );
+    return lost ? (
+      card
+    ) : (
+      <div className="mn-media-failed">
+        {card}
+        <Button
+          onClick={() => {
+            setFailed(null);
+            setAttempt((count) => count + 1);
+          }}
+        >
+          {retryLabel}
+        </Button>
+      </div>
     );
   }
   return (
@@ -335,7 +358,7 @@ function MediaAttachment({
           onOpen();
         }}
       >
-        {children(() => setBroken(true))}
+        <Fragment key={attempt}>{children(() => setFailed(src))}</Fragment>
       </a>
       {(onOpen || downloadHref) && (
         <span className="mn-media-actions">
@@ -383,7 +406,7 @@ const svg = (paths: ReactNode) => (
 const sheet = <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />;
 const fold = <path d="M14 2v6h6" />;
 
-const kindIcons: Record<AttachmentKind, ReactNode> = {
+export const kindIcons: Record<AttachmentKind, ReactNode> = {
   file: svg(
     <>
       {sheet}

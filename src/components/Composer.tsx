@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cx } from '../classes.ts';
-import { attachIcon } from './Attachments.tsx';
+import { AttachButtons } from './AttachButtons.tsx';
 import { IconButton } from './IconButton.tsx';
 
 export interface ComposerProps {
@@ -36,6 +36,9 @@ export interface ComposerProps {
    */
   onAttach?: (files: File[]) => void;
   attachLabel?: string;
+  /** On a touch screen: the button for the photo library, and the one for any file. */
+  mediaLabel?: string;
+  filesLabel?: string;
   /** The files to be sent, such as AttachmentCards in an AttachmentList; shown above the field. */
   files?: ReactNode;
   /** Something besides text will be sent, such as files: sending works without text. */
@@ -79,6 +82,8 @@ export function Composer({
   resetKey,
   onAttach,
   attachLabel = 'Attach files',
+  mediaLabel,
+  filesLabel,
   files,
   attached = false,
   waiting = false,
@@ -87,7 +92,6 @@ export function Composer({
   const [key, setKey] = useState(resetKey);
   const [dropping, setDropping] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
-  const picker = useRef<HTMLInputElement>(null);
   if (key !== resetKey) {
     setKey(resetKey);
     setText('');
@@ -156,27 +160,13 @@ export function Composer({
     >
       {files && <div className="mn-composer-files">{files}</div>}
       {onAttach && (
-        <>
-          <IconButton
-            label={attachLabel}
-            icon={attachIcon}
-            size="compact"
-            disabled={disabled}
-            onClick={() => picker.current?.click()}
-          />
-          <input
-            ref={picker}
-            type="file"
-            multiple
-            hidden
-            tabIndex={-1}
-            aria-hidden="true"
-            onChange={(event) => {
-              attach(filesOf(event.target.files));
-              event.target.value = ''; // The same file can be chosen again.
-            }}
-          />
-        </>
+        <AttachButtons
+          onAttach={attach}
+          disabled={disabled}
+          attachLabel={attachLabel}
+          {...(mediaLabel ? { mediaLabel } : {})}
+          {...(filesLabel ? { filesLabel } : {})}
+        />
       )}
       <textarea
         ref={field}
