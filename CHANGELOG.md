@@ -6,11 +6,13 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-24
+
 ### Added
 
 - `AttachButtons`: on a touch screen two buttons, one for photos and videos and one for any file; with a mouse one
   button. `Composer` uses it and takes `mediaLabel` and `filesLabel`.
-- `MediaAttachment` and `FileViewer`: a picture or video that cannot be loaded offers Retry (`retryLabel`), which loads
+- `ImageAttachment`, `VideoAttachment` and `FileViewer`: a picture or video that cannot be loaded offers Retry (`retryLabel`), which loads
   it again from the same address.
 
 ### Fixed

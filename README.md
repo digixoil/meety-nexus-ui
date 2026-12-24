@@ -26,7 +26,7 @@ The web client of [Meety Nexus](https://github.com/russlank/meety-nexus) and
 The package is distributed as an npm tarball attached to a GitHub release (no registry):
 
 ```sh
-npm install --save-exact https://github.com/russlank/meety-nexus-ui/releases/download/v0.7.0/meety-labs-ui-0.7.0.tgz
+npm install --save-exact https://github.com/russlank/meety-nexus-ui/releases/download/v0.8.0/meety-labs-ui-0.8.0.tgz
 ```
 
 ```tsx
@@ -118,6 +118,7 @@ scope to adjust them:
 | `ConversationItem`, `AvatarStack`                                                       | A conversation in the list with its people, newest message and unread count                                                                                                                                      |
 | `ReactionBar`, `EmojiPicker`, `AddReactionIcon`                                         | Emoji on a message with their counts, and a small picker                                                                                                                                                         |
 | `AttachmentCard`, `ImageAttachment`, `VideoAttachment`, `AttachmentList`, `FileActions` | A file with its kind, name and size (ready, uploading, failed or lost: a lost file stays in place, greyed); picture and video previews that fall back to a card; buttons to open a file in a tab and download it |
+| `AttachButtons`                                                                         | On a touch screen one button for photos and videos and one for any file; with a mouse one button                                                                                                                 |
 | `FileViewer`                                                                            | Shows pictures and plays video and sound above the page, one at a time, with buttons and arrows to the others, to open in a tab and to download                                                                  |
 
 Callbacks run inside the user's click, so an application may open a window or play a sound in them.
