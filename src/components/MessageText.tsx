@@ -21,8 +21,8 @@ export interface MessageTextProps {
 }
 
 /**
- * With a viewer, a message shows so many lines of a code block, and opens the rest: a long log or file
- * does not fill the conversation. Without one, a long block scrolls within a larger height.
+ * With a viewer, a message shows so many lines of a code block and no more of long lines, without
+ * scrolling; the viewer shows all of it. Without one, a long block scrolls within a larger height.
  */
 export const codeLinesShown = 12;
 
@@ -75,12 +75,13 @@ function block(part: Block, key: number, mentions: Mentions, opening?: Opening):
         </blockquote>
       );
     case 'code': {
-      // Focusable: a long block scrolls, also by keys.
+      // Without a viewer, focusable: a long block scrolls, also by keys. With one it does not scroll: the
+      // viewer shows all of it, and its button is what the keyboard reaches.
       const pre = (
         <pre
           key={key}
           className={cx('mn-format-codeblock', !opening && 'mn-format-block')}
-          tabIndex={0}
+          tabIndex={opening ? undefined : 0}
           onClick={
             opening &&
             // Not when text was selected in it: that is for copying a part.

@@ -12,8 +12,8 @@ of the API, also when the types stay the same.
   copied, the language by its usual name, and buttons to copy (`onCopy`, required), wrap long lines (from the start
   where one pane fits, as on phones) and download it as a file named after its language.
 - `MessageText`: `onOpenCode` opens a code block by a click on it or the button in its corner; with it a block longer
-  than `codeLinesShown` (12) shows its first lines, fading out under **Show all N lines**. Without it, blocks are as
-  before.
+  than `codeLinesShown` (12) shows its first lines, fading out under **Show all N lines**, and blocks do not scroll in
+  the conversation: the viewer shows all of them. Without it, blocks are as before.
 - `useSidebarFold`: `foldable`, false where the list is the whole page (one pane, as on phones): hide a fold button then.
 - Playground: the long code block opens in the viewer; the browser check opens it on a computer and a phone.
 

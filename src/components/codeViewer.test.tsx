@@ -63,6 +63,7 @@ test('without onOpenCode, code blocks stay as they were: no button, nothing open
   render(<MessageText text={'```\nx\n```'} />);
   expect(screen.queryByRole('button')).toBeNull();
   expect(document.querySelector('pre')).toHaveClass('mn-format-block', 'mn-format-codeblock');
+  expect(document.querySelector('pre')).toHaveAttribute('tabindex', '0'); // It scrolls, also by keys.
 });
 
 test('a long code block shows its first lines and a button for all of them', () => {
@@ -74,4 +75,30 @@ test('a long code block shows its first lines and a button for all of them', () 
   // Twelve lines or fewer: no such button.
   render(<MessageText text={'```\na\nb\n```'} onOpenCode={onOpenCode} />);
   expect(screen.getAllByRole('button', { name: /^Show all/ })).toHaveLength(1);
+});
+
+test('Download saves the code as a file named after its language, and frees its address', () => {
+  vi.useFakeTimers();
+  const made: Blob[] = [];
+  vi.stubGlobal('URL', {
+    ...URL,
+    createObjectURL: (blob: Blob) => (made.push(blob), 'blob:code'),
+    revokeObjectURL: vi.fn(),
+  });
+  const saved: { href: string; download: string }[] = [];
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push({ href: this.href, download: this.download });
+  });
+  render(<Message text={'```csharp\nvar a = 1;\n```'} onCopy={() => Promise.resolve()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Open the code' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+  expect(saved).toEqual([{ href: 'blob:code', download: 'code.cs' }]);
+  expect(made[0]?.type).toBe('text/plain;charset=utf-8');
+  vi.advanceTimersByTime(1_000);
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:code');
+  click.mockRestore();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
 });

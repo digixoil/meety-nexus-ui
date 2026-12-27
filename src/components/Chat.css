@@ -369,6 +369,7 @@
 }
 
 .mn-format-codeframe .mn-format-codeblock {
+  overflow: hidden; /* No scrolling in the conversation: the viewer shows the rest. */
   padding-inline-end: 40px; /* The button covers no code. */
   cursor: zoom-in;
 }
@@ -376,7 +377,6 @@
 /* Longer than codeLinesShown (12): the first lines, fading out under a button for all of them. */
 .mn-format-codeframe-long .mn-format-codeblock {
   max-height: calc(12lh + 20px);
-  overflow-y: hidden;
 }
 
 .mn-format-codemore {

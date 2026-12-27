@@ -431,12 +431,13 @@ try {
   const code = await page.locator('.mn-format-codeblock').evaluate((element) => ({
     height: element.getBoundingClientRect().height,
     lines: parseFloat(getComputedStyle(element).lineHeight),
-    across: element.scrollWidth > element.clientWidth,
-    down: element.scrollHeight > element.clientHeight,
+    clipped:
+      getComputedStyle(element).overflowX === 'hidden' &&
+      getComputedStyle(element).overflowY === 'hidden',
   }));
   check(
-    'code: a long block shows its first 12 lines in the message and scrolls across',
-    code.across && code.down && Math.abs(code.height - (12 * code.lines + 20)) <= 3,
+    'code: a long block shows its first 12 lines in the message, scrolling neither way',
+    code.clipped && Math.abs(code.height - (12 * code.lines + 20)) <= 3,
     JSON.stringify(code),
   );
   for (const theme of ['light', 'dark']) {
