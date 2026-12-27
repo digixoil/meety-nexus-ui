@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
 ### Added
 
 - `Avatar`: `shape="square"`, with sharper corners, for programs such as apps and bots; `round` stays for people and
