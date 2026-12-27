@@ -6,6 +6,30 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Added
+
+- `ChatLayout`: a divider resizes the sidebar by pointer or arrow keys (220 to 560 pixels, the open conversation
+  keeps 360). Dragged narrow, double-clicked, with Enter or by `useSidebarFold().toggle` it folds to the pictures,
+  with unread counts on them and section names as lines. `sidebarSize` begins with a kept size,
+  `onSidebarSize` tells each change to keep; `resizeLabel` names the divider. The default width is 300 pixels
+  instead of 220 to 280.
+- `useSidebarFold`: in the sidebar, whether it is folded and what folds it. `ConversationItem` shows its name as a
+  tooltip while folded.
+- Playground: a Messages page with the layout, a long code block and the reaction picker; the browser check
+  covers them.
+
+### Changed
+
+- `NavRail`: as wide as its longest label needs, at least as before; labels no longer run out of their item.
+- `ListHeader` has the class `mn-list-header`.
+
+### Fixed
+
+- `MessageText`: a long code block scrolls inside the message, both ways, at most 20 lines high, so its scroll bar,
+  the message's buttons and its reactions stay in view. It takes the focus, to scroll by keys.
+- `MessageRow`: a picker that opens upwards where the buttons are below the text (touch screens) opens just above
+  the buttons, no longer above the whole message, out of sight for a long one.
+
 ## [0.9.1] - 2026-12-26
 
 ### Fixed

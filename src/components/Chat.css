@@ -6,12 +6,12 @@
   height: 100%;
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-columns: var(--mn-chat-sidebar, 300px) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
 }
 
 .mn-chat-layout.mn-chat-with-side {
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(300px, 380px);
+  grid-template-columns: var(--mn-chat-sidebar, 300px) minmax(0, 1fr) minmax(300px, 380px);
 }
 
 .mn-chat-top {
@@ -32,10 +32,84 @@
 }
 
 .mn-chat-sidebar {
+  grid-column: 1;
   overflow-y: auto;
   padding: 16px 12px;
   border-right: 1px solid var(--mn-border);
   background: var(--mn-chrome);
+}
+
+.mn-chat-main {
+  grid-column: 2;
+}
+
+.mn-chat-side {
+  grid-column: 3;
+}
+
+/* Over the border of the sidebar: drag it, or use the arrow keys; Enter or a double click folds. */
+.mn-chat-divider {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: end;
+  z-index: 2;
+  width: 9px;
+  margin-inline-end: -5px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.mn-chat-divider::after {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 100%;
+  margin-inline: auto;
+  border-radius: 2px;
+  transition: background-color 120ms;
+}
+
+.mn-chat-divider:hover::after,
+.mn-chat-divider:active::after,
+.mn-chat-divider:focus-visible::after {
+  background: var(--mn-accent);
+}
+
+/* Folded: the pictures, unread counts on them, section names as lines. */
+.mn-chat-folded .mn-chat-sidebar {
+  padding-inline: 8px;
+  overflow-x: hidden;
+}
+
+.mn-chat-folded .mn-conversation {
+  position: relative;
+  grid-template-columns: auto;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.mn-chat-folded .mn-conversation-avatars {
+  max-width: 48px;
+  overflow: hidden;
+}
+
+.mn-chat-folded .mn-conversation-text,
+.mn-chat-folded .mn-conversation-time {
+  display: none;
+}
+
+.mn-chat-folded .mn-conversation-end {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 0;
+}
+
+.mn-chat-folded .mn-list-header {
+  height: 0;
+  margin: 12px 6px;
+  overflow: hidden;
+  border-top: 1px solid var(--mn-border);
 }
 
 .mn-chat-main,
@@ -52,7 +126,7 @@
 /* Narrower: the thread takes the place of the conversation. */
 @media (max-width: 1100px) {
   .mn-chat-layout.mn-chat-with-side {
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    grid-template-columns: var(--mn-chat-sidebar, 300px) minmax(0, 1fr);
   }
 
   .mn-chat-with-side .mn-chat-main {
@@ -60,6 +134,7 @@
   }
 
   .mn-chat-with-side .mn-chat-side {
+    grid-column: 2;
     border-left: 0;
   }
 }
@@ -73,8 +148,10 @@
 
   .mn-chat-layout .mn-chat-sidebar,
   .mn-chat-layout .mn-chat-main,
-  .mn-chat-layout .mn-chat-side {
+  .mn-chat-layout .mn-chat-side,
+  .mn-chat-layout .mn-chat-divider {
     display: none;
+    grid-column: 1;
     border: 0;
   }
 
@@ -255,9 +332,12 @@
   background: var(--mn-selected);
 }
 
+/* Long code scrolls inside its block, both ways: the message, its buttons and the scroll bars stay in view. */
 .mn-format-codeblock {
-  overflow-x: auto;
+  overflow: auto;
   max-width: 100%;
+  max-height: 30em;
+  max-height: 20lh;
   padding: 8px 10px;
   border: 1px solid var(--mn-border);
   border-radius: var(--mn-radius-sm);

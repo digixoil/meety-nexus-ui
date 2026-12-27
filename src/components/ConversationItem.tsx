@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { bareButton, cx, focusRing } from '../classes.ts';
+import { useSidebarFold } from './sidebarFold.ts';
 
 export interface AvatarStackProps {
   /** Small pictures, such as Avatars of the size `small`; the first is in front. */
@@ -42,6 +43,8 @@ export function ConversationItem({
   selected = false,
   onSelect,
 }: ConversationItemProps) {
+  // Folded, only the pictures show: the name comes on hover.
+  const { folded } = useSidebarFold();
   return (
     <button
       type="button"
@@ -54,6 +57,7 @@ export function ConversationItem({
       )}
       aria-current={selected ? 'true' : undefined}
       aria-label={unread > 0 ? `${title}, ${unread} unread` : title}
+      title={folded ? title : undefined}
       onClick={onSelect}
     >
       <span className="mn-conversation-avatars">{avatars}</span>

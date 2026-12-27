@@ -1,6 +1,16 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { History, Info, Phone, Search, Settings, Star, Users, Video } from 'lucide-react';
+import {
+  History,
+  Info,
+  MessageSquare,
+  Phone,
+  Search,
+  Settings,
+  Star,
+  Users,
+  Video,
+} from 'lucide-react';
 import {
   AppShell,
   AttachmentCard,
@@ -39,6 +49,7 @@ import {
   useShownTheme,
   type Theme,
 } from '../src/index.ts';
+import { ChatPage } from './ChatPage.tsx';
 import './playground.css';
 
 // Synthetic people only.
@@ -69,6 +80,7 @@ const secondPicture = `data:image/svg+xml,${encodeURIComponent(
 
 function Gallery() {
   const [theme, setTheme] = useState<Theme>('system');
+  const [page, setPage] = useState<'contacts' | 'messages'>('contacts');
   const shown = useShownTheme(theme);
   const [selected, setSelected] = useState('p1');
   const [detail, setDetail] = useState(false);
@@ -108,282 +120,297 @@ function Gallery() {
             label="Pages"
             footer={<Avatar name="Ann Example" toneKey="accent" shape="round" size="small" />}
           >
-            <NavItem icon={<Users />} label="Contacts" current />
+            <NavItem
+              icon={<Users />}
+              label="Contacts"
+              current={page === 'contacts'}
+              onClick={() => setPage('contacts')}
+            />
+            <NavItem
+              icon={<MessageSquare />}
+              label="Messages"
+              current={page === 'messages'}
+              onClick={() => setPage('messages')}
+            />
             <NavItem icon={<History />} label="History" badge={2} aria-label="History, 2 missed" />
             <NavItem icon={<Settings />} label="Settings" end />
           </NavRail>
         }
       >
-        <SplitView
-          showDetail={detail}
-          listLabelledBy="list-title"
-          top={<ErrorMessage />}
-          list={
-            <>
-              <h2 id="list-title">Contacts</h2>
-              <SearchField
-                label="Find people"
-                icon={<Search />}
-                shortcut="Ctrl K"
-                placeholder="Find people…"
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-              />
-              <ListHeader count={`${visible.length} people`}>Saved contacts</ListHeader>
-              {visible.length === 0 && <EmptyState>Nobody found</EmptyState>}
-              <PersonList>
-                {visible.map(({ id, name, login }) => (
-                  <PersonRow
-                    key={id}
-                    title={name}
-                    subtitle={`@${login}`}
-                    avatar={
-                      <Avatar
-                        name={name}
-                        toneKey={id}
-                        online={id === people[0]?.id}
-                        picture={id === people[1]?.id ? samplePicture : undefined}
-                      />
-                    }
-                    selected={id === selected}
-                    onSelect={() => {
-                      setSelected(id);
-                      setDetail(true);
-                    }}
-                    actions={
-                      <>
-                        <IconButton
-                          size="compact"
-                          label={`Audio call to ${name}`}
-                          title="Audio call"
-                          icon={<Phone />}
-                          onClick={() => note(`audio ${id}`)}
-                        />
-                        <IconButton
-                          size="compact"
-                          label={`Video call to ${name}`}
-                          title="Video call"
-                          icon={<Video />}
-                          onClick={() => note(`video ${id}`)}
-                        />
-                      </>
-                    }
-                  />
-                ))}
-              </PersonList>
-              <Hint icon={<Info />}>Search by name or login name.</Hint>
-              <div className="host-sample">
-                <p data-testid="host-paragraph">A paragraph of the host.</p>
-                <button data-testid="host-button">Host button</button>
-              </div>
-            </>
-          }
-          detailLabel="Contact details"
-          detail={
-            person && (
+        {page === 'messages' ? (
+          <ChatPage onNote={note} />
+        ) : (
+          <SplitView
+            showDetail={detail}
+            listLabelledBy="list-title"
+            top={<ErrorMessage />}
+            list={
               <>
-                <IconButton
-                  label={`${person.name} in my list`}
-                  tone="favourite"
-                  aria-pressed={saved}
-                  icon={<Star />}
-                  onClick={() => setSaved(!saved)}
+                <h2 id="list-title">Contacts</h2>
+                <SearchField
+                  label="Find people"
+                  icon={<Search />}
+                  shortcut="Ctrl K"
+                  placeholder="Find people…"
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
                 />
-                <Avatar name={person.name} toneKey={person.id} size="large" online />
-                <h2>{person.name}</h2>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <Button grow icon={<Phone />} onClick={() => note('audio detail')}>
-                    Audio call
-                  </Button>
-                  <Button
-                    grow
-                    variant="primary"
-                    icon={<Video />}
-                    onClick={() => note('video detail')}
-                  >
-                    Video call
-                  </Button>
-                </div>
-                <h3>Dialogs</h3>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <Button variant="danger" onClick={() => setNativeOpen(true)}>
-                    Native dialog
-                  </Button>
-                </div>
-                <ConfirmDialog
-                  open={nativeOpen}
-                  title="Clear the history?"
-                  confirmLabel="Clear"
-                  tone="danger"
-                  onConfirm={() => {
-                    note('native confirmed');
-                    setNativeOpen(false);
-                  }}
-                  onCancel={() => setNativeOpen(false)}
-                >
-                  Calls are removed on all your devices.
-                </ConfirmDialog>
-                <Page title="Settings sample">
-                  <Banner>
-                    <p>Not connected.</p>
-                  </Banner>
-                  <Status tone="positive">Connected</Status>
-                  <div className="mn:mt-14 mn:flex mn:gap-7">
-                    {[false, true].map((missed) => (
-                      <FilterChip
-                        key={String(missed)}
-                        pressed={missed === missedOnly}
-                        count={missed ? 2 : undefined}
-                        onClick={() => setMissedOnly(missed)}
-                      >
-                        {missed ? 'Missed' : 'All calls'}
-                      </FilterChip>
-                    ))}
-                  </div>
-                  <SectionHeading>Files</SectionHeading>
-                  <AttachmentList>
-                    <ImageAttachment
-                      src={samplePicture}
-                      name="picture.svg"
-                      width={8}
-                      height={8}
-                      downloadHref={samplePicture}
-                      onOpen={() => setViewed(0)}
-                    />
-                    <ImageAttachment
-                      src={secondPicture}
-                      name="second.svg"
-                      width={8}
-                      height={8}
-                      onOpen={() => setViewed(1)}
-                    />
-                    <AttachmentCard
-                      name="Plan for the year.pdf"
-                      detail="2.4 MB"
-                      kind="document"
-                      href={samplePicture}
-                    />
-                    <AttachmentCard
-                      name="Old notes.zip"
-                      detail="1 MB"
-                      kind="archive"
-                      state="lost"
-                    />
-                  </AttachmentList>
-                  <FileViewer
-                    files={[
-                      {
-                        key: '1',
-                        name: 'picture.svg',
-                        detail: '1 kB',
-                        kind: 'image',
-                        src: samplePicture,
-                        downloadHref: samplePicture,
-                      },
-                      { key: '2', name: 'second.svg', kind: 'image', src: secondPicture },
-                      { key: '3', name: 'tall.svg', kind: 'image', src: tallPicture },
-                      { key: '4', name: 'wide.svg', kind: 'image', src: widePicture },
-                      { key: '5', name: 'small.svg', kind: 'image', src: smallPicture },
-                    ]}
-                    index={viewed}
-                    onIndex={setViewed}
-                    onClose={() => setViewed(null)}
-                  />
-                  <Composer
-                    label="New message"
-                    onSend={() => setFiles([])}
-                    onAttach={(chosen) =>
-                      setFiles((was) => [...was, ...chosen.map(({ name }) => name)])
-                    }
-                    attached={files.length > 0}
-                    files={
-                      files.length > 0 && (
-                        <AttachmentList>
-                          {files.map((name, index) => (
-                            <AttachmentCard
-                              key={`${name}-${index}`}
-                              name={name}
-                              state="uploading"
-                              progress={0.5}
-                              onRemove={() =>
-                                setFiles((was) => was.filter((_, at) => at !== index))
-                              }
-                            />
-                          ))}
-                        </AttachmentList>
-                      )
-                    }
-                  />
-                  <SectionHeading>Ringing</SectionHeading>
-                  <ItemRow
-                    title="Sound for incoming calls"
-                    labelFor="sound"
-                    trailing={
-                      <Switch
-                        id="sound"
-                        checked={sound}
-                        onChange={(event) => setSound(event.target.checked)}
-                      />
-                    }
-                  />
-                  <ItemRow
-                    title="Tone"
-                    labelFor="tone"
-                    trailing={
-                      <Select
-                        id="tone"
-                        value={tone}
-                        onChange={(event) => setTone(event.target.value)}
-                      >
-                        <option value="classic">Classic</option>
-                        <option value="chime">Chime</option>
-                      </Select>
-                    }
-                  />
-                  <ItemRow
-                    title={
-                      <>
-                        {deviceName} <Tag>This device</Tag>
-                      </>
-                    }
-                    meta="Connected"
-                    trailing={
-                      <Button variant="danger" hidden={asking} onClick={() => setAsking(true)}>
-                        Sign out
-                      </Button>
-                    }
-                    below={
-                      <>
-                        <TextField
-                          label="New name"
-                          value={deviceName}
-                          onChange={(event) => setDeviceName(event.target.value)}
+                <ListHeader count={`${visible.length} people`}>Saved contacts</ListHeader>
+                {visible.length === 0 && <EmptyState>Nobody found</EmptyState>}
+                <PersonList>
+                  {visible.map(({ id, name, login }) => (
+                    <PersonRow
+                      key={id}
+                      title={name}
+                      subtitle={`@${login}`}
+                      avatar={
+                        <Avatar
+                          name={name}
+                          toneKey={id}
+                          online={id === people[0]?.id}
+                          picture={id === people[1]?.id ? samplePicture : undefined}
                         />
-                        {asking && (
-                          <InlineConfirm
-                            label="Sign out"
-                            tone="danger"
-                            confirmLabel="Sign out"
-                            onConfirm={() => {
-                              note('signed out');
-                              setAsking(false);
-                            }}
-                            onCancel={() => setAsking(false)}
-                          >
-                            Sign out this browser?
-                          </InlineConfirm>
-                        )}
-                      </>
-                    }
-                  />
-                </Page>
-                <Button onClick={() => setDetail(false)}>Back</Button>
-                <output data-testid="log">{log.join(', ')}</output>
-                <div style={{ height: 900 }} aria-hidden="true" />
+                      }
+                      selected={id === selected}
+                      onSelect={() => {
+                        setSelected(id);
+                        setDetail(true);
+                      }}
+                      actions={
+                        <>
+                          <IconButton
+                            size="compact"
+                            label={`Audio call to ${name}`}
+                            title="Audio call"
+                            icon={<Phone />}
+                            onClick={() => note(`audio ${id}`)}
+                          />
+                          <IconButton
+                            size="compact"
+                            label={`Video call to ${name}`}
+                            title="Video call"
+                            icon={<Video />}
+                            onClick={() => note(`video ${id}`)}
+                          />
+                        </>
+                      }
+                    />
+                  ))}
+                </PersonList>
+                <Hint icon={<Info />}>Search by name or login name.</Hint>
+                <div className="host-sample">
+                  <p data-testid="host-paragraph">A paragraph of the host.</p>
+                  <button data-testid="host-button">Host button</button>
+                </div>
               </>
-            )
-          }
-        />
+            }
+            detailLabel="Contact details"
+            detail={
+              person && (
+                <>
+                  <IconButton
+                    label={`${person.name} in my list`}
+                    tone="favourite"
+                    aria-pressed={saved}
+                    icon={<Star />}
+                    onClick={() => setSaved(!saved)}
+                  />
+                  <Avatar name={person.name} toneKey={person.id} size="large" online />
+                  <h2>{person.name}</h2>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <Button grow icon={<Phone />} onClick={() => note('audio detail')}>
+                      Audio call
+                    </Button>
+                    <Button
+                      grow
+                      variant="primary"
+                      icon={<Video />}
+                      onClick={() => note('video detail')}
+                    >
+                      Video call
+                    </Button>
+                  </div>
+                  <h3>Dialogs</h3>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <Button variant="danger" onClick={() => setNativeOpen(true)}>
+                      Native dialog
+                    </Button>
+                  </div>
+                  <ConfirmDialog
+                    open={nativeOpen}
+                    title="Clear the history?"
+                    confirmLabel="Clear"
+                    tone="danger"
+                    onConfirm={() => {
+                      note('native confirmed');
+                      setNativeOpen(false);
+                    }}
+                    onCancel={() => setNativeOpen(false)}
+                  >
+                    Calls are removed on all your devices.
+                  </ConfirmDialog>
+                  <Page title="Settings sample">
+                    <Banner>
+                      <p>Not connected.</p>
+                    </Banner>
+                    <Status tone="positive">Connected</Status>
+                    <div className="mn:mt-14 mn:flex mn:gap-7">
+                      {[false, true].map((missed) => (
+                        <FilterChip
+                          key={String(missed)}
+                          pressed={missed === missedOnly}
+                          count={missed ? 2 : undefined}
+                          onClick={() => setMissedOnly(missed)}
+                        >
+                          {missed ? 'Missed' : 'All calls'}
+                        </FilterChip>
+                      ))}
+                    </div>
+                    <SectionHeading>Files</SectionHeading>
+                    <AttachmentList>
+                      <ImageAttachment
+                        src={samplePicture}
+                        name="picture.svg"
+                        width={8}
+                        height={8}
+                        downloadHref={samplePicture}
+                        onOpen={() => setViewed(0)}
+                      />
+                      <ImageAttachment
+                        src={secondPicture}
+                        name="second.svg"
+                        width={8}
+                        height={8}
+                        onOpen={() => setViewed(1)}
+                      />
+                      <AttachmentCard
+                        name="Plan for the year.pdf"
+                        detail="2.4 MB"
+                        kind="document"
+                        href={samplePicture}
+                      />
+                      <AttachmentCard
+                        name="Old notes.zip"
+                        detail="1 MB"
+                        kind="archive"
+                        state="lost"
+                      />
+                    </AttachmentList>
+                    <FileViewer
+                      files={[
+                        {
+                          key: '1',
+                          name: 'picture.svg',
+                          detail: '1 kB',
+                          kind: 'image',
+                          src: samplePicture,
+                          downloadHref: samplePicture,
+                        },
+                        { key: '2', name: 'second.svg', kind: 'image', src: secondPicture },
+                        { key: '3', name: 'tall.svg', kind: 'image', src: tallPicture },
+                        { key: '4', name: 'wide.svg', kind: 'image', src: widePicture },
+                        { key: '5', name: 'small.svg', kind: 'image', src: smallPicture },
+                      ]}
+                      index={viewed}
+                      onIndex={setViewed}
+                      onClose={() => setViewed(null)}
+                    />
+                    <Composer
+                      label="New message"
+                      onSend={() => setFiles([])}
+                      onAttach={(chosen) =>
+                        setFiles((was) => [...was, ...chosen.map(({ name }) => name)])
+                      }
+                      attached={files.length > 0}
+                      files={
+                        files.length > 0 && (
+                          <AttachmentList>
+                            {files.map((name, index) => (
+                              <AttachmentCard
+                                key={`${name}-${index}`}
+                                name={name}
+                                state="uploading"
+                                progress={0.5}
+                                onRemove={() =>
+                                  setFiles((was) => was.filter((_, at) => at !== index))
+                                }
+                              />
+                            ))}
+                          </AttachmentList>
+                        )
+                      }
+                    />
+                    <SectionHeading>Ringing</SectionHeading>
+                    <ItemRow
+                      title="Sound for incoming calls"
+                      labelFor="sound"
+                      trailing={
+                        <Switch
+                          id="sound"
+                          checked={sound}
+                          onChange={(event) => setSound(event.target.checked)}
+                        />
+                      }
+                    />
+                    <ItemRow
+                      title="Tone"
+                      labelFor="tone"
+                      trailing={
+                        <Select
+                          id="tone"
+                          value={tone}
+                          onChange={(event) => setTone(event.target.value)}
+                        >
+                          <option value="classic">Classic</option>
+                          <option value="chime">Chime</option>
+                        </Select>
+                      }
+                    />
+                    <ItemRow
+                      title={
+                        <>
+                          {deviceName} <Tag>This device</Tag>
+                        </>
+                      }
+                      meta="Connected"
+                      trailing={
+                        <Button variant="danger" hidden={asking} onClick={() => setAsking(true)}>
+                          Sign out
+                        </Button>
+                      }
+                      below={
+                        <>
+                          <TextField
+                            label="New name"
+                            value={deviceName}
+                            onChange={(event) => setDeviceName(event.target.value)}
+                          />
+                          {asking && (
+                            <InlineConfirm
+                              label="Sign out"
+                              tone="danger"
+                              confirmLabel="Sign out"
+                              onConfirm={() => {
+                                note('signed out');
+                                setAsking(false);
+                              }}
+                              onCancel={() => setAsking(false)}
+                            >
+                              Sign out this browser?
+                            </InlineConfirm>
+                          )}
+                        </>
+                      }
+                    />
+                  </Page>
+                  <Button onClick={() => setDetail(false)}>Back</Button>
+                  <output data-testid="log">{log.join(', ')}</output>
+                  <div style={{ height: 900 }} aria-hidden="true" />
+                </>
+              )
+            }
+          />
+        )}
       </AppShell>
     </ThemeScope>
   );

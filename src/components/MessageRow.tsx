@@ -133,17 +133,35 @@ const interactive =
 /** Below the actions; above them if it would leave the scrolling messages at the bottom. */
 function MessageOverlay({ children }: { children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
-  const [up, setUp] = useState(false);
+  /** Above: how far from the bottom of the message, where the actions are below its text. */
+  const [up, setUp] = useState<{ bottom?: number } | null>(null);
   useLayoutEffect(() => {
     const element = box.current;
     const area = element?.closest('.mn-chat-scroll') ?? null;
     if (!element || !area) return;
     const below = element.getBoundingClientRect().bottom > area.getBoundingClientRect().bottom;
     // Measured once when it opens, before the browser paints.
-    if (below) setUp(true);
+    if (!below) return;
+    const row = element.closest('.mn-message');
+    const actions = row?.querySelector('.mn-message-actions');
+    // Actions below a long text: just above them, not above the whole message, out of sight.
+    const underText = actions && getComputedStyle(actions).position === 'static';
+    setUp(
+      row && actions && underText
+        ? {
+            bottom: Math.round(
+              row.getBoundingClientRect().bottom - actions.getBoundingClientRect().top + 4,
+            ),
+          }
+        : {},
+    );
   }, []);
   return (
-    <div ref={box} className={cx('mn-message-overlay', up ? 'mn-message-overlay-up' : null)}>
+    <div
+      ref={box}
+      className={cx('mn-message-overlay', up ? 'mn-message-overlay-up' : null)}
+      style={up?.bottom === undefined ? undefined : { bottom: up.bottom }}
+    >
       {children}
     </div>
   );

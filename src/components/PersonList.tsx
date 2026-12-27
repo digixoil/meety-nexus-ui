@@ -4,7 +4,7 @@ import { bareButton, cx, focusRing } from '../classes.ts';
 /** A heading above a list with an optional count at its end. */
 export function ListHeader({ children, count }: { children: ReactNode; count?: ReactNode }) {
   return (
-    <div className="mn:mt-16 mn:mb-9 mn:flex mn:items-center mn:justify-between mn:text-sm mn:font-bold mn:text-muted">
+    <div className="mn-list-header mn:mt-16 mn:mb-9 mn:flex mn:items-center mn:justify-between mn:text-sm mn:font-bold mn:text-muted">
       <span>{children}</span>
       {count !== undefined && count !== null && (
         <small className="mn:text-xs mn:font-bold">{count}</small>

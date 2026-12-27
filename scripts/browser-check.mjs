@@ -360,6 +360,115 @@ try {
         .join('; '),
     );
   }
+
+  // Messages: the rail fits its labels; the list resizes, folds and unfolds; long code scrolls in its block.
+  const cut = await page
+    .locator('.mn-nav-item')
+    .evaluateAll((items) =>
+      items.filter((item) => item.scrollWidth > item.clientWidth).map((item) => item.textContent),
+    );
+  check('rail: every label fits', cut.length === 0, cut.join(', '));
+  await page.getByRole('button', { name: 'Messages', exact: true }).click();
+  const divider = page.getByRole('separator', { name: 'Resize the list' });
+  const middle = async () => {
+    const box = await divider.boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const dragBy = async (dx) => {
+    const { x, y } = await middle();
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx / 2, y);
+    await page.mouse.move(x + dx, y);
+    await page.mouse.up();
+  };
+  const listWidth = () =>
+    page.locator('.mn-chat-sidebar').evaluate((element) => element.getBoundingClientRect().width);
+  const before = await listWidth();
+  await dragBy(100);
+  const wider = await listWidth();
+  check(
+    'list: dragging the divider widens it',
+    Math.abs(wider - before - 100) <= 2,
+    `${before} → ${wider}`,
+  );
+  await dragBy(-wider);
+  const folded = await page.locator('.mn-chat-sidebar').evaluate((element) => ({
+    width: element.getBoundingClientRect().width,
+    text: [...element.querySelectorAll('.mn-conversation-text')].some(
+      (text) => getComputedStyle(text).display !== 'none',
+    ),
+    badge: element.querySelector('.mn-conversation-badge')?.getBoundingClientRect().width ?? 0,
+    overflow: element.scrollWidth > element.clientWidth,
+  }));
+  check(
+    'list: dragged narrow, it folds to pictures with unread counts',
+    folded.width === 76 && !folded.text && folded.badge > 0 && !folded.overflow,
+    JSON.stringify(folded),
+  );
+  await page.getByRole('button', { name: 'Unfold the list' }).click();
+  check(
+    'list: unfolding brings the width back',
+    (await listWidth()) === wider,
+    `${await listWidth()}`,
+  );
+  const code = await page.locator('.mn-format-codeblock').evaluate((element) => ({
+    height: element.getBoundingClientRect().height,
+    lines: parseFloat(getComputedStyle(element).lineHeight),
+    across: element.scrollWidth > element.clientWidth,
+    down: element.scrollHeight > element.clientHeight,
+  }));
+  check(
+    'code: a long block scrolls both ways inside the message',
+    code.across && code.down && code.height <= 21 * code.lines + 20,
+    JSON.stringify(code),
+  );
+  for (const theme of ['light', 'dark']) {
+    await page.getByRole('combobox', { name: 'Theme' }).selectOption(theme);
+    const { violations: found } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .disableRules(['label-content-name-mismatch'])
+      .analyze();
+    check(
+      `axe messages (${theme}): no violation of WCAG A and AA`,
+      found.length === 0,
+      found
+        .map(
+          ({ id, nodes }) =>
+            `${id} ×${nodes.length}: ${nodes.map(({ target }) => target.join(' ')).join(' | ')}`,
+        )
+        .join('; '),
+    );
+  }
+
+  // A phone: the buttons are below the text; the picker of a long message opens where it is seen.
+  const phone = await browser.newContext({
+    viewport: { width: 400, height: 800 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const touch = await phone.newPage();
+  await touch.goto(`http://127.0.0.1:${port}/`);
+  await touch.getByRole('button', { name: 'Messages', exact: true }).tap();
+  const long = touch.locator('.mn-message').last();
+  await long.locator('.mn-format-codeblock').tap();
+  await long.getByRole('button', { name: 'Add reaction' }).tap();
+  const seen = await touch.locator('.mn-emoji-picker').evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const area = element.closest('.mn-chat-scroll').getBoundingClientRect();
+    return {
+      top: Math.round(box.top),
+      bottom: Math.round(box.bottom),
+      areaTop: Math.round(area.top),
+      areaBottom: Math.round(area.bottom),
+    };
+  });
+  check(
+    'phone: the picker of a long message opens in view',
+    seen.top >= seen.areaTop - 1 && seen.bottom <= seen.areaBottom + 1,
+    JSON.stringify(seen),
+  );
+  await phone.close();
 } finally {
   await browser.close();
   server.close();

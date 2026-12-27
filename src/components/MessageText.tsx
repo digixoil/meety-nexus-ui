@@ -43,7 +43,8 @@ function block(part: Block, key: number, mentions: Mentions): ReactNode {
       );
     case 'code':
       return (
-        <pre key={key} className="mn-format-block mn-format-codeblock">
+        // Focusable: a long block scrolls, also by keys.
+        <pre key={key} className="mn-format-block mn-format-codeblock" tabIndex={0}>
           <code>{part.text}</code>
         </pre>
       );

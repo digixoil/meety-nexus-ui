@@ -3,7 +3,8 @@
   height: 100dvh;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
+  /* The rail is as wide as its longest label needs. */
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: 58px minmax(0, 1fr);
   background: var(--mn-canvas);
 }
@@ -25,12 +26,18 @@
 .mn-shell-nav {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 12px;
+  min-width: 68px;
   padding: 17px 7px;
   overflow: hidden;
   background: var(--mn-chrome);
   border-right: 1px solid var(--mn-border);
+}
+
+.mn-shell-nav-footer {
+  display: grid;
+  justify-items: center;
 }
 
 .mn-shell-main {
@@ -44,8 +51,10 @@
 
 .mn-nav-item {
   position: relative;
-  width: 53px;
+  min-width: 53px;
   min-height: 56px;
+  padding: 0 6px;
+  white-space: nowrap;
   display: grid;
   place-items: center;
   align-content: center;
@@ -100,20 +109,14 @@
 }
 
 @media (max-width: 700px) {
-  .mn-shell {
-    grid-template-columns: 58px minmax(0, 1fr);
-  }
-
-  .mn-shell-plain {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .mn-shell-nav {
+    min-width: 58px;
     padding-inline: 3px;
   }
 
   .mn-nav-item {
-    width: 49px;
+    min-width: 49px;
+    padding: 0 4px;
   }
 }
 
@@ -152,8 +155,11 @@
   }
 
   .mn-nav-item {
-    width: 65px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 80px;
     min-height: 48px;
+    padding: 0 2px;
   }
 
   .mn-nav-item-end {

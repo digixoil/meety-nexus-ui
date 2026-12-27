@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   AvatarStack,
@@ -9,8 +9,11 @@ import {
   DayDivider,
   MessageAction,
   MessageRow,
+  sidebarWidths,
   ThreadSummary,
   TypingIndicator,
+  useSidebarFold,
+  type SidebarSize,
 } from '../index.ts';
 
 describe('Composer', () => {
@@ -193,6 +196,73 @@ describe('ChatLayout and ChatPane', () => {
     expect(screen.getByRole('complementary', { name: 'Thread' })).toHaveTextContent('Replies');
     const pane = screen.getByRole('region', { name: 'Bob' });
     expect(pane.textContent).toBe('BobMessageComposer');
+  });
+
+  it('resizes the sidebar by keys, folds it to the pictures and keeps the size', () => {
+    const sizes: SidebarSize[] = [];
+    function Top() {
+      const { folded, toggle } = useSidebarFold();
+      return (
+        <button type="button" onClick={toggle}>
+          {folded ? 'Unfold' : 'Fold'}
+        </button>
+      );
+    }
+    render(
+      <ChatLayout
+        sidebar={
+          <>
+            <Top />
+            <ConversationItem title="Bob" unread={2} onSelect={() => undefined} />
+          </>
+        }
+        sidebarLabel="Conversations"
+        shown="main"
+        main={<p>Main</p>}
+        sidebarSize={{ width: 300, folded: false }}
+        onSidebarSize={(size) => sizes.push(size)}
+      />,
+    );
+    const divider = screen.getByRole('separator', { name: 'Resize the list' });
+    const layout = divider.parentElement;
+    expect(layout?.style.getPropertyValue('--mn-chat-sidebar')).toBe('300px');
+
+    fireEvent.keyDown(divider, { key: 'ArrowRight' });
+    expect(divider).toHaveAttribute('aria-valuenow', '324');
+    fireEvent.keyDown(divider, { key: 'Enter' });
+    expect(divider).toHaveAttribute('aria-valuetext', 'Folded');
+    expect(layout).toHaveClass('mn-chat-folded');
+    expect(layout?.style.getPropertyValue('--mn-chat-sidebar')).toBe(`${sidebarWidths.folded}px`);
+    expect(screen.getByRole('button', { name: 'Bob, 2 unread' })).toHaveAttribute('title', 'Bob');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Unfold' }));
+    expect(divider).toHaveAttribute('aria-valuenow', '324'); // The width from before.
+    expect(screen.getByRole('button', { name: 'Bob, 2 unread' })).not.toHaveAttribute('title');
+    expect(sizes).toEqual([
+      { width: 324, folded: false },
+      { width: 324, folded: true },
+      { width: 324, folded: false },
+    ]);
+  });
+
+  it('folds when dragged narrow and unfolds when dragged out', () => {
+    render(
+      <ChatLayout
+        sidebar={<p>List</p>}
+        sidebarLabel="Conversations"
+        shown="main"
+        main={<p>Main</p>}
+      />,
+    );
+    const divider = screen.getByRole('separator', { name: 'Resize the list' });
+    expect(divider).toHaveAttribute('aria-valuenow', String(sidebarWidths.initial));
+    fireEvent.pointerDown(divider, { button: 0, clientX: 300 });
+    fireEvent.pointerMove(divider, { clientX: 100 });
+    fireEvent.pointerUp(divider, { clientX: 100 });
+    expect(divider).toHaveAttribute('aria-valuetext', 'Folded');
+    fireEvent.pointerDown(divider, { button: 0, clientX: 76 });
+    fireEvent.pointerUp(divider, { clientX: 76 + 300 });
+    expect(divider).toHaveAttribute('aria-valuenow', '376');
   });
 });
 

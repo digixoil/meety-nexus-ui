@@ -1,5 +1,23 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { cx } from '../classes.ts';
+import { SidebarFoldContext } from './sidebarFold.ts';
+
+/** The width of the sidebar and whether it is folded to its pictures. */
+export interface SidebarSize {
+  width: number;
+  folded: boolean;
+}
 
 export interface ChatLayoutProps {
   /** The conversations, at the start. */
@@ -14,12 +32,48 @@ export interface ChatLayoutProps {
   shown: 'sidebar' | 'main' | 'side';
   /** Spans all panes above them, for example notices. */
   top?: ReactNode;
+  /** The size to begin with, such as the one kept from last time. */
+  sidebarSize?: SidebarSize;
+  /** After the user has resized, folded or unfolded the sidebar: to keep it. */
+  onSidebarSize?: (size: SidebarSize) => void;
+  /** The accessible name of the divider that resizes the sidebar. */
+  resizeLabel?: string;
+}
+
+/** Sidebar widths in pixels: the narrowest unfolded, the widest, the default and folded. */
+export const sidebarWidths = { min: 220, max: 560, initial: 300, folded: 76 } as const;
+/** Dragged narrower than this, the sidebar folds. */
+const foldBelow = 160;
+/** What the open conversation keeps at least, in pixels. */
+const mainAtLeast = 360;
+/** One arrow key resizes so much. */
+const step = 24;
+/** Where one pane fits, nothing is resized or folded (as in the style sheet). */
+const onePane = '(max-width: 640px)';
+
+const clampWidth = (width: number, max: number) =>
+  Math.round(Math.min(Math.max(width, sidebarWidths.min), Math.max(sidebarWidths.min, max)));
+
+function useMatches(query: string) {
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches,
+  );
+  useEffect(() => {
+    const list = window.matchMedia?.(query);
+    if (!list) return;
+    const changed = () => setMatches(list.matches);
+    changed();
+    list.addEventListener('change', changed);
+    return () => list.removeEventListener('change', changed);
+  }, [query]);
+  return matches;
 }
 
 /**
  * Conversations at the start, the open one in the middle and a thread at the end. The middle takes
- * the room; each pane scrolls by itself. Narrower windows show the thread instead of the
- * conversation, and phones one pane: `shown`.
+ * the room; each pane scrolls by itself. A divider resizes the sidebar by pointer or arrow keys;
+ * dragged narrow, double-clicked or with Enter it folds to the pictures (see `useSidebarFold`).
+ * Narrower windows show the thread instead of the conversation, and phones one pane: `shown`.
  */
 export function ChatLayout({
   sidebar,
@@ -29,15 +83,127 @@ export function ChatLayout({
   sideLabel = 'Thread',
   shown,
   top,
+  sidebarSize,
+  onSidebarSize,
+  resizeLabel = 'Resize the list',
 }: ChatLayoutProps) {
+  const [size, setSize] = useState<SidebarSize>(() => ({
+    width: clampWidth(sidebarSize?.width ?? sidebarWidths.initial, sidebarWidths.max),
+    folded: sidebarSize?.folded ?? false,
+  }));
+  const layout = useRef<HTMLDivElement>(null);
+  /** Where a drag began, its width then, and the unfolded width to come back to if it folds. */
+  const drag = useRef<{ x: number; width: number; keep: number; rtl: boolean } | null>(null);
+  const sidebarId = useId();
+  const single = useMatches(onePane);
+  const folded = size.folded && !single;
+
+  const widest = () =>
+    Math.min(sidebarWidths.max, (layout.current?.clientWidth || Infinity) - mainAtLeast);
+  const change = (next: SidebarSize, done: boolean) => {
+    setSize(next);
+    if (done) onSidebarSize?.(next);
+  };
+  const fold = useMemo(
+    () => ({
+      folded,
+      toggle: () => {
+        const next = { ...size, folded: !size.folded };
+        setSize(next);
+        onSidebarSize?.(next);
+      },
+    }),
+    [folded, size, onSidebarSize],
+  );
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    drag.current = {
+      x: event.clientX,
+      width: size.folded ? sidebarWidths.folded : size.width,
+      keep: size.width,
+      rtl: getComputedStyle(event.currentTarget).direction === 'rtl',
+    };
+  };
+  const dragged = (event: PointerEvent<HTMLDivElement>) => {
+    const from = drag.current;
+    if (!from) return size;
+    const moved = (event.clientX - from.x) * (from.rtl ? -1 : 1);
+    const width = from.width + moved;
+    return width < foldBelow
+      ? { width: from.keep, folded: true }
+      : { width: clampWidth(width, widest()), folded: false };
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (drag.current) change(dragged(event), false);
+  };
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    const next = dragged(event);
+    drag.current = null;
+    change(next, true);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+    const wider = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const narrower = rtl ? 'ArrowRight' : 'ArrowLeft';
+    let next: SidebarSize | null = null;
+    if (event.key === 'Enter' || event.key === ' ') next = { ...size, folded: !size.folded };
+    else if (event.key === 'Home') next = { ...size, folded: true };
+    else if (event.key === 'End') next = { width: clampWidth(widest(), widest()), folded: false };
+    else if (event.key === wider)
+      next = size.folded
+        ? { ...size, folded: false }
+        : { width: clampWidth(size.width + step, widest()), folded: false };
+    else if (event.key === narrower)
+      next =
+        size.folded || size.width <= sidebarWidths.min
+          ? { ...size, folded: true }
+          : { width: clampWidth(size.width - step, widest()), folded: false };
+    if (!next) return;
+    event.preventDefault();
+    change(next, true);
+  };
+
+  const style = {
+    '--mn-chat-sidebar': `${folded ? sidebarWidths.folded : size.width}px`,
+  } as CSSProperties;
+
   return (
     <div
-      className={cx('mn-chat-layout', side ? 'mn-chat-with-side' : null, `mn-chat-shows-${shown}`)}
+      ref={layout}
+      style={style}
+      className={cx(
+        'mn-chat-layout',
+        side ? 'mn-chat-with-side' : null,
+        folded && 'mn-chat-folded',
+        `mn-chat-shows-${shown}`,
+      )}
     >
       {top && <div className="mn-chat-top">{top}</div>}
-      <nav className="mn-chat-sidebar" aria-label={sidebarLabel}>
-        {sidebar}
+      <nav id={sidebarId} className="mn-chat-sidebar" aria-label={sidebarLabel}>
+        <SidebarFoldContext.Provider value={fold}>{sidebar}</SidebarFoldContext.Provider>
       </nav>
+      <div
+        role="separator"
+        tabIndex={0}
+        className="mn-chat-divider"
+        aria-label={resizeLabel}
+        aria-controls={sidebarId}
+        aria-orientation="vertical"
+        aria-valuemin={0}
+        aria-valuemax={sidebarWidths.max}
+        aria-valuenow={folded ? 0 : size.width}
+        aria-valuetext={folded ? 'Folded' : `${size.width} px`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onDoubleClick={fold.toggle}
+        onKeyDown={onKeyDown}
+      />
       <div className="mn-chat-main">{main}</div>
       {side && (
         <aside className="mn-chat-side" aria-label={sideLabel}>
