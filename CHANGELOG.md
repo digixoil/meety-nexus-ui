@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-27
+
 ### Added
 
 - Tokens `--mn-code`, `--mn-on-code` and `--mn-code-border` for code blocks, dark in both themes, so that the
