@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-27
+
 ### Added
 
 - `CodeViewer`: shows a code block above the page as `FileViewer` shows pictures: dark, with line numbers that are not
