@@ -82,6 +82,7 @@ scope to adjust them:
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | Surfaces           | `--mn-canvas`, `--mn-chrome`, `--mn-surface`, `--mn-raised`, `--mn-hover`, `--mn-selected`, `--mn-backdrop`                 |
 | Text and lines     | `--mn-text`, `--mn-muted`, `--mn-border`                                                                                    |
+| Code blocks        | `--mn-code`, `--mn-on-code`, `--mn-code-border` (dark in both themes)                                                       |
 | Actions and states | `--mn-accent`, `--mn-on-accent`, `--mn-danger`, `--mn-danger-soft`, `--mn-positive`, `--mn-favourite`                       |
 | Avatars            | `--mn-tone-0` … `--mn-tone-4`, `--mn-on-tone-0` … `--mn-on-tone-4`                                                          |
 | Type               | `--mn-font-sans`, `--mn-font-mono`, `--mn-text-2xs` … `--mn-text-2xl`, `--mn-font-weight-medium` … `--mn-font-weight-black` |

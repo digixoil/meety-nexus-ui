@@ -6,6 +6,16 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Added
+
+- Tokens `--mn-code`, `--mn-on-code` and `--mn-code-border` for code blocks, dark in both themes, so that the
+  application's own code blocks can look the same.
+
+### Changed
+
+- `MessageText`: code blocks are dark in both themes (with dark scroll bars), and have room above and below them,
+  though not at the edges of the message.
+
 ## [0.11.0] - 2026-12-27
 
 ### Added

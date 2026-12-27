@@ -338,14 +338,29 @@
   max-width: 100%;
   max-height: 30em;
   max-height: 20lh;
-  padding: 8px 10px;
-  border: 1px solid var(--mn-border);
+  padding: 10px 12px;
+  border: 1px solid var(--mn-code-border);
   border-radius: var(--mn-radius-sm);
-  background: var(--mn-raised);
+  background: var(--mn-code);
+  color: var(--mn-on-code);
+  color-scheme: dark; /* Its scroll bars too. */
   font-family: var(--mn-font-mono);
   font-size: 0.9em;
   white-space: pre;
   overflow-wrap: normal;
+}
+
+/* Room above and below a code block, though not at the edges of its message. */
+.mn-format-block.mn-format-codeblock {
+  margin-block: 0.6em;
+}
+
+.mn-format-block.mn-format-codeblock:first-child {
+  margin-top: 0;
+}
+
+.mn-format-block.mn-format-codeblock:last-child {
+  margin-bottom: 0;
 }
 
 .mn-format-quote {

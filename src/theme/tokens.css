@@ -106,6 +106,10 @@
   --mn-positive: #1f9e7e;
   --mn-favourite: #d7ac63;
   --mn-backdrop: rgb(5 14 18 / 0.55);
+  /* Code blocks are dark in both themes. */
+  --mn-code: #0b1215;
+  --mn-on-code: #e3edee;
+  --mn-code-border: #0b1215;
   --mn-tone-0: #28504d;
   --mn-on-tone-0: #b7f4df;
   --mn-tone-1: #514467;
@@ -134,6 +138,8 @@
     --mn-danger: #ff9e9a;
     --mn-danger-soft: #46292b;
     --mn-positive: #34c7a2;
+    --mn-code: #070c0e;
+    --mn-code-border: #2c3e45;
     color-scheme: dark;
   }
 }

@@ -441,6 +441,13 @@ try {
   );
   for (const theme of ['light', 'dark']) {
     await page.getByRole('combobox', { name: 'Theme' }).selectOption(theme);
+    if (process.env.BROWSER_CHECK_SHOTS) {
+      // The message with the block, so that the room around it shows too.
+      await page
+        .locator('.mn-format-codeblock')
+        .locator('xpath=ancestor::*[contains(concat(" ", @class, " "), " mn-message ")][1]')
+        .screenshot({ path: `${process.env.BROWSER_CHECK_SHOTS}/code-${theme}.png` });
+    }
     const { violations: found } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .disableRules(['label-content-name-mismatch'])
