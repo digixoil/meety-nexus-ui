@@ -63,9 +63,11 @@ export interface NavItemProps extends Omit<
   badge?: ReactNode;
   /** Starts the group at the end of the rail. */
   end?: boolean;
+  /** A dot for something going on now, such as a huddle; give `aria-label` to name it. */
+  live?: boolean;
 }
 
-export function NavItem({ icon, label, current, badge, end, ...props }: NavItemProps) {
+export function NavItem({ icon, label, current, badge, end, live, ...props }: NavItemProps) {
   return (
     <button
       type="button"
@@ -75,6 +77,7 @@ export function NavItem({ icon, label, current, badge, end, ...props }: NavItemP
     >
       {icon}
       {label}
+      {live && <span className="mn-nav-live" aria-hidden="true" />}
       {badge !== undefined && badge !== null && badge !== false && (
         <span className="mn-nav-badge" aria-hidden="true">
           {badge}

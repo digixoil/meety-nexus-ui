@@ -30,6 +30,11 @@ export interface ConversationItemProps {
   /** Unread messages; above 99 it says "99+". */
   unread?: number;
   selected?: boolean;
+  /**
+   * Something going on now, such as a huddle: a mark on the corner of the pictures (`icon`) and
+   * the preview in the colour of "connected". `label` joins the item's name ("Huddle now").
+   */
+  live?: { icon: ReactNode; label: string };
   onSelect: () => void;
 }
 
@@ -41,6 +46,7 @@ export function ConversationItem({
   time,
   unread = 0,
   selected = false,
+  live,
   onSelect,
 }: ConversationItemProps) {
   // Folded, only the pictures show: the name comes on hover.
@@ -54,13 +60,21 @@ export function ConversationItem({
         'mn-conversation',
         selected && 'mn-conversation-selected',
         unread > 0 && 'mn-conversation-unread',
+        live && 'mn-conversation-live',
       )}
       aria-current={selected ? 'true' : undefined}
-      aria-label={unread > 0 ? `${title}, ${unread} unread` : title}
+      aria-label={[title, live?.label, unread > 0 && `${unread} unread`].filter(Boolean).join(', ')}
       title={folded ? title : undefined}
       onClick={onSelect}
     >
-      <span className="mn-conversation-avatars">{avatars}</span>
+      <span className="mn-conversation-avatars">
+        {avatars}
+        {live && (
+          <span className="mn-conversation-live-mark" aria-hidden="true">
+            {live.icon}
+          </span>
+        )}
+      </span>
       <span className="mn-conversation-text">
         <span className="mn-conversation-title">{title}</span>
         {preview && (

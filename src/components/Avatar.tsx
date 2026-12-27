@@ -9,7 +9,11 @@ export interface AvatarProps {
   toneKey?: string | 'accent';
   /** `compact` for rows of long lists, `small` for the navigation. */
   size?: 'regular' | 'compact' | 'small' | 'large';
-  shape?: 'rounded' | 'round';
+  /**
+   * `round` for people, `rounded` (the default) for conversations such as groups and channels,
+   * `square` with sharper corners for programs such as apps and bots.
+   */
+  shape?: 'rounded' | 'round' | 'square';
   title?: string;
   /** The address of a square picture. The initials stay if there is none, or if it does not load. */
   picture?: string;
@@ -59,11 +63,15 @@ export function Avatar({
         sizes[size],
         shape === 'round'
           ? 'mn:rounded-full'
-          : size === 'large'
-            ? 'mn:rounded-3xl'
-            : size === 'compact'
+          : shape === 'square'
+            ? size === 'large'
               ? 'mn:rounded-lg'
-              : 'mn:rounded-xl',
+              : 'mn:rounded-xs'
+            : size === 'large'
+              ? 'mn:rounded-3xl'
+              : size === 'compact'
+                ? 'mn:rounded-lg'
+                : 'mn:rounded-xl',
         toneKey === 'accent' ? 'mn:bg-selected mn:text-accent' : tones[toneOf(toneKey)],
       )}
     >

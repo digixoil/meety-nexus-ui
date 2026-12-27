@@ -291,4 +291,20 @@ describe('ConversationItem', () => {
     await userEvent.click(item);
     expect(onSelect).toHaveBeenCalledOnce();
   });
+
+  it('marks something going on now and names it', () => {
+    const { container } = render(
+      <ConversationItem
+        title="#general"
+        preview="Huddle now · 2 people"
+        live={{ icon: <svg data-testid="huddle" />, label: 'Huddle now' }}
+        unread={1}
+        onSelect={() => undefined}
+      />,
+    );
+    const item = screen.getByRole('button', { name: '#general, Huddle now, 1 unread' });
+    expect(item).toHaveClass('mn-conversation-live');
+    expect(screen.getByTestId('huddle').parentElement).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.mn-conversation-live-mark')).not.toBeNull();
+  });
 });

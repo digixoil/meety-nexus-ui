@@ -22,6 +22,16 @@ const conversations = [
   { id: 'c3', title: 'Bo Sample', preview: 'See you tomorrow', unread: 0 },
 ];
 
+/** Headphones: the playground's stand-in for the application's huddle icon. */
+function HuddleMark() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+      <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
+      <path d="M3 14h4v6H3zM17 14h4v6h-4z" />
+    </svg>
+  );
+}
+
 /** Long lines and many of them: the block scrolls both ways inside the message. */
 const longCode = `\`\`\`ts\n${Array.from(
   { length: 60 },
@@ -91,6 +101,7 @@ export function ChatPage({ onNote }: { onNote: (line: string) => void }) {
               preview={item.preview}
               time="10:00"
               unread={item.unread}
+              live={item.id === 'c1' ? { icon: <HuddleMark />, label: 'Huddle now' } : undefined}
               selected={item.id === open}
               avatars={<Avatar name={item.title} toneKey={item.id} size="small" />}
               onSelect={() => setOpen(item.id)}

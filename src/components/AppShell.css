@@ -96,6 +96,19 @@
   margin-top: auto;
 }
 
+.mn-nav-live {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--mn-chrome);
+  border-radius: 50%;
+  background: var(--mn-positive);
+  box-sizing: content-box;
+  animation: mn-live 2.4s ease-out infinite;
+}
+
 .mn-nav-badge {
   position: absolute;
   top: 5px;

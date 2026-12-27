@@ -6,6 +6,16 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Added
+
+- `Avatar`: `shape="square"`, with sharper corners, for programs such as apps and bots; `round` stays for people and
+  `rounded` (the default) for conversations.
+- `ConversationItem`: `live` (`icon`, `label`) for something going on now, such as a huddle: a mark on the corner of the
+  pictures, the preview in green (readable in both themes), and the label in the item's name. The mark pulses gently,
+  not where less motion is asked for.
+- `NavItem`: `live`, a green dot for something going on now; name it with `aria-label`.
+- Playground: a channel with a huddle under way; the browser check finds its mark on the pictures.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added

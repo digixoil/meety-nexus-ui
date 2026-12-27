@@ -369,6 +369,22 @@ try {
     );
   check('rail: every label fits', cut.length === 0, cut.join(', '));
   await page.getByRole('button', { name: 'Messages', exact: true }).click();
+  const live = page.getByRole('button', { name: '#general, Huddle now' });
+  const mark = await live.locator('.mn-conversation-live-mark').boundingBox();
+  const pictures = await live.locator('.mn-conversation-avatars').boundingBox();
+  check(
+    'live: the huddle mark sits on the corner of the pictures',
+    mark !== null &&
+      pictures !== null &&
+      mark.x + mark.width > pictures.x + pictures.width - 2 &&
+      mark.y + mark.height > pictures.y + pictures.height - 2,
+    JSON.stringify({ mark, pictures }),
+  );
+  if (process.env.BROWSER_CHECK_SHOTS) {
+    await page
+      .locator('.mn-chat-sidebar')
+      .screenshot({ path: `${process.env.BROWSER_CHECK_SHOTS}/messages-list.png` });
+  }
   const divider = page.getByRole('separator', { name: 'Resize the list' });
   const middle = async () => {
     const box = await divider.boundingBox();

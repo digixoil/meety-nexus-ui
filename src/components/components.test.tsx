@@ -70,6 +70,14 @@ describe('IconButton', () => {
 });
 
 describe('Avatar', () => {
+  it('tells people, conversations and programs apart by their corners', () => {
+    const corners = (shape?: 'round' | 'rounded' | 'square') =>
+      render(<Avatar name="Ann Berg" shape={shape} />).container.firstElementChild?.className;
+    expect(corners('round')).toContain('mn:rounded-full');
+    expect(corners()).toContain('mn:rounded-xl');
+    expect(corners('square')).toContain('mn:rounded-xs');
+  });
+
   it('shows initials from the style sheet and stays out of the accessible text', () => {
     const { container } = render(<Avatar name="Ann Berg" toneKey="id-1" />);
     const tile = container.firstElementChild;
@@ -196,6 +204,7 @@ describe('AppShell', () => {
               aria-label="History, 2 missed"
               onClick={go}
             />
+            <NavItem icon={<svg />} label="Messages" live aria-label="Messages, huddle now" />
           </NavRail>
         }
       >
@@ -216,6 +225,8 @@ describe('AppShell', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'History, 2 missed' }));
     expect(go).toHaveBeenCalledOnce();
+    const messages = screen.getByRole('button', { name: 'Messages, huddle now' });
+    expect(messages.querySelector('.mn-nav-live')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('region', { name: 'Contacts' })).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Contact details' })).toBeInTheDocument();

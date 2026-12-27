@@ -619,8 +619,53 @@
 }
 
 .mn-conversation-avatars {
+  position: relative;
   display: inline-flex;
   min-width: 36px;
+}
+
+/* Something going on now (a huddle): a mark on the pictures, the preview in green. */
+.mn-conversation-live-mark {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--mn-chrome);
+  border-radius: 50%;
+  background: var(--mn-positive);
+  color: #fff;
+  animation: mn-live 2.4s ease-out infinite;
+}
+
+.mn-conversation-live-mark svg {
+  width: 10px;
+  height: 10px;
+}
+
+.mn-conversation-live .mn-conversation-preview {
+  /* Toward the text colour: readable on light and dark lists alike. */
+  color: color-mix(in srgb, var(--mn-positive) 60%, var(--mn-text));
+  font-weight: 600;
+}
+
+@keyframes mn-live {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--mn-positive) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-conversation-live-mark,
+  .mn-nav-live {
+    animation: none;
+  }
 }
 
 .mn-conversation-text {
