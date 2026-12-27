@@ -6,6 +6,8 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
 ### Added
 
 - `ChatLayout`: a divider resizes the sidebar by pointer or arrow keys (220 to 560 pixels, the open conversation
