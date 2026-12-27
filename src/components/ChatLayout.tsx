@@ -107,13 +107,14 @@ export function ChatLayout({
   const fold = useMemo(
     () => ({
       folded,
+      foldable: !single,
       toggle: () => {
         const next = { ...size, folded: !size.folded };
         setSize(next);
         onSidebarSize?.(next);
       },
     }),
-    [folded, size, onSidebarSize],
+    [folded, single, size, onSidebarSize],
   );
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {

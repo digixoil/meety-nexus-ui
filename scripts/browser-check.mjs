@@ -435,8 +435,8 @@ try {
     down: element.scrollHeight > element.clientHeight,
   }));
   check(
-    'code: a long block scrolls both ways inside the message',
-    code.across && code.down && code.height <= 21 * code.lines + 20,
+    'code: a long block shows its first 12 lines in the message and scrolls across',
+    code.across && code.down && Math.abs(code.height - (12 * code.lines + 20)) <= 3,
     JSON.stringify(code),
   );
   for (const theme of ['light', 'dark']) {
@@ -464,6 +464,51 @@ try {
     );
   }
 
+  // The code viewer: opens from the corner button, covers the window, copies, and Escape gives the focus back.
+  await page.getByRole('combobox', { name: 'Theme' }).selectOption('light');
+  const codeOpener = page
+    .locator('.mn-message')
+    .last()
+    .getByRole('button', { name: 'Open the code' });
+  await page.locator('.mn-message').last().hover();
+  await codeOpener.click();
+  const codeView = page.getByRole('dialog', { name: 'TypeScript' });
+  const shown = await codeView.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const code = element.querySelector('pre');
+    return {
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+      across: code.scrollWidth > code.clientWidth,
+      lines: element.querySelectorAll('.mn-codeviewer-line').length,
+    };
+  });
+  check(
+    'code viewer: covers the window, 60 numbered lines that scroll across',
+    shown.width === 1100 && shown.height === 700 && shown.across && shown.lines === 60,
+    JSON.stringify(shown),
+  );
+  await codeView.getByRole('button', { name: 'Copy' }).click();
+  check('code viewer: Copy says so', await codeView.getByText('Copied.').isVisible());
+  const { violations: inViewer } = await new AxeBuilder({ page })
+    .include('.mn-codeviewer')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  check(
+    'axe code viewer: no violation of WCAG A and AA',
+    inViewer.length === 0,
+    inViewer.map(({ id, nodes }) => `${id} ×${nodes.length}`).join('; '),
+  );
+  if (process.env.BROWSER_CHECK_SHOTS) {
+    await page.screenshot({ path: `${process.env.BROWSER_CHECK_SHOTS}/code-viewer.png` });
+  }
+  await page.keyboard.press('Escape');
+  check(
+    'code viewer: Escape closes it and the focus is back on its button',
+    (await codeView.count()) === 0 &&
+      (await codeOpener.evaluate((element) => element === document.activeElement)),
+  );
+
   // A phone: the buttons are below the text; the picker of a long message opens where it is seen.
   const phone = await browser.newContext({
     viewport: { width: 400, height: 800 },
@@ -473,8 +518,37 @@ try {
   const touch = await phone.newPage();
   await touch.goto(`http://127.0.0.1:${port}/`);
   await touch.getByRole('button', { name: 'Messages', exact: true }).tap();
+  check(
+    'phone: the list has no fold button, where it cannot fold',
+    (await touch.getByRole('button', { name: 'Fold the list' }).count()) === 0,
+  );
   const long = touch.locator('.mn-message').last();
+  // A tap on the code opens it, wrapped to the width, its buttons in view.
   await long.locator('.mn-format-codeblock').tap();
+  const small = touch.getByRole('dialog', { name: 'TypeScript' });
+  const fitted = await small.evaluate((element) => {
+    const code = element.querySelector('pre');
+    const buttons = [...element.querySelectorAll('header button')].map((button) =>
+      button.getBoundingClientRect(),
+    );
+    return {
+      across: code.scrollWidth > code.clientWidth,
+      buttons: buttons.length,
+      inView: buttons.every((box) => box.left >= 0 && box.right <= innerWidth),
+      wrapped: element.querySelector('[aria-pressed]').getAttribute('aria-pressed'),
+    };
+  });
+  check(
+    'phone: the code opens wrapped, without scrolling across, its four buttons in view',
+    !fitted.across && fitted.buttons === 4 && fitted.inView && fitted.wrapped === 'true',
+    JSON.stringify(fitted),
+  );
+  if (process.env.BROWSER_CHECK_SHOTS) {
+    await touch.screenshot({ path: `${process.env.BROWSER_CHECK_SHOTS}/code-viewer-phone.png` });
+  }
+  await small.getByRole('button', { name: 'Close' }).tap();
+  // A tap on its text chooses the message.
+  await long.locator('p.mn-format-block').tap();
   await long.getByRole('button', { name: 'Add reaction' }).tap();
   const seen = await touch.locator('.mn-emoji-picker').evaluate((element) => {
     const box = element.getBoundingClientRect();

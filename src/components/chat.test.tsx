@@ -201,9 +201,9 @@ describe('ChatLayout and ChatPane', () => {
   it('resizes the sidebar by keys, folds it to the pictures and keeps the size', () => {
     const sizes: SidebarSize[] = [];
     function Top() {
-      const { folded, toggle } = useSidebarFold();
+      const { folded, foldable, toggle } = useSidebarFold();
       return (
-        <button type="button" onClick={toggle}>
+        <button type="button" onClick={toggle} disabled={!foldable}>
           {folded ? 'Unfold' : 'Fold'}
         </button>
       );
@@ -243,6 +243,27 @@ describe('ChatLayout and ChatPane', () => {
       { width: 324, folded: true },
       { width: 324, folded: false },
     ]);
+  });
+
+  it('cannot fold where the list is the whole page, as on phones', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(max-width: 640px)',
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    function Top() {
+      return <span>{useSidebarFold().foldable ? 'Foldable' : 'Fixed'}</span>;
+    }
+    render(
+      <ChatLayout
+        sidebar={<Top />}
+        sidebarLabel="Conversations"
+        shown="sidebar"
+        main={<p>Main</p>}
+      />,
+    );
+    expect(screen.getByText('Fixed')).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 
   it('folds when dragged narrow and unfolds when dragged out', () => {

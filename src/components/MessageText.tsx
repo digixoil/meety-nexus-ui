@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { bareButton, cx, focusRing } from '../classes.ts';
+import { viewerIcons } from './Attachments.tsx';
+import type { ViewedCode } from './CodeViewer.tsx';
 import { parseMessage, type Block, type Inline } from './messageMarkup.ts';
 import { splitMentions } from './messageMentions.ts';
 
@@ -9,11 +12,29 @@ export interface MessageTextProps {
   me?: string;
   /** In a channel `@channel` and `@here` mention the own user too. */
   channel?: boolean;
+  /** Opens a code block larger, such as in `CodeViewer`: a click on it or the button in its corner. */
+  onOpenCode?: (code: ViewedCode) => void;
+  /** The button in the corner of a code block. */
+  openCodeLabel?: string;
+  /** Below a code block longer than `codeLinesShown`: "Show all 60 lines". */
+  showAllCodeLabel?: (lines: number) => string;
 }
+
+/**
+ * With a viewer, a message shows so many lines of a code block, and opens the rest: a long log or file
+ * does not fill the conversation. Without one, a long block scrolls within a larger height.
+ */
+export const codeLinesShown = 12;
 
 interface Mentions {
   me?: string;
   channel: boolean;
+}
+
+interface Opening {
+  open: (code: ViewedCode) => void;
+  label: string;
+  showAll: (lines: number) => string;
 }
 
 /**
@@ -22,12 +43,24 @@ interface Mentions {
  * can become markup. Links open in a tab of their own, which learns nothing about this page, and
  * show their address on hover. Mentions (`@name`) outside code are marked, those of the own user more.
  */
-export function MessageText({ text, me, channel = false }: MessageTextProps) {
+export function MessageText({
+  text,
+  me,
+  channel = false,
+  onOpenCode,
+  openCodeLabel = 'Open the code',
+  showAllCodeLabel = (lines) => `Show all ${lines} lines`,
+}: MessageTextProps) {
   const mentions: Mentions = { me, channel };
-  return <>{parseMessage(text).map((part, key) => block(part, key, mentions))}</>;
+  const opening = onOpenCode && {
+    open: onOpenCode,
+    label: openCodeLabel,
+    showAll: showAllCodeLabel,
+  };
+  return <>{parseMessage(text).map((part, key) => block(part, key, mentions, opening))}</>;
 }
 
-function block(part: Block, key: number, mentions: Mentions): ReactNode {
+function block(part: Block, key: number, mentions: Mentions, opening?: Opening): ReactNode {
   switch (part.kind) {
     case 'paragraph':
       return (
@@ -41,13 +74,53 @@ function block(part: Block, key: number, mentions: Mentions): ReactNode {
           {lines(part.lines, mentions)}
         </blockquote>
       );
-    case 'code':
-      return (
-        // Focusable: a long block scrolls, also by keys.
-        <pre key={key} className="mn-format-block mn-format-codeblock" tabIndex={0}>
+    case 'code': {
+      // Focusable: a long block scrolls, also by keys.
+      const pre = (
+        <pre
+          key={key}
+          className={cx('mn-format-codeblock', !opening && 'mn-format-block')}
+          tabIndex={0}
+          onClick={
+            opening &&
+            // Not when text was selected in it: that is for copying a part.
+            (() => !document.getSelection()?.toString() && opening.open(code(part)))
+          }
+        >
           <code>{part.text}</code>
         </pre>
       );
+      const count = part.text.split('\n').length;
+      const long = count > codeLinesShown;
+      return opening ? (
+        <div
+          key={key}
+          className={cx('mn-format-block mn-format-codeframe', long && 'mn-format-codeframe-long')}
+        >
+          {pre}
+          {long && (
+            <button
+              type="button"
+              className={cx(bareButton, focusRing, 'mn-format-codemore')}
+              onClick={() => opening.open(code(part))}
+            >
+              {opening.showAll(count)}
+            </button>
+          )}
+          <button
+            type="button"
+            className={cx(bareButton, focusRing, 'mn-format-codeopen')}
+            aria-label={opening.label}
+            title={opening.label}
+            onClick={() => opening.open(code(part))}
+          >
+            {viewerIcons.expand}
+          </button>
+        </div>
+      ) : (
+        pre
+      );
+    }
     case 'list': {
       const items = part.items.map((item, n) => <li key={n}>{inline(item, mentions)}</li>);
       return part.ordered ? (
@@ -66,6 +139,9 @@ function block(part: Block, key: number, mentions: Mentions): ReactNode {
     }
   }
 }
+
+const code = (part: { text: string; language?: string }): ViewedCode =>
+  part.language ? { text: part.text, language: part.language } : { text: part.text };
 
 /** Lines of one block, with the line breaks the person typed. */
 const lines = (parts: Inline[][], mentions: Mentions) =>

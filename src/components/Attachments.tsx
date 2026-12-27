@@ -478,6 +478,17 @@ export const viewerIcons = {
   close: removeIcon,
   previous: svg(<path d="m15 18-6-6 6-6" />),
   next: svg(<path d="m9 18 6-6-6-6" />),
+  /** Two sheets: copies. */
+  copy: svg(
+    <>
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </>,
+  ),
+  /** A line that turns back: long lines wrap. */
+  wrap: svg(<path d="M3 6h18M3 12h15a3 3 0 0 1 0 6h-4M16 16l-2 2 2 2M3 18h7" />),
+  /** Four corners outward: opens larger. */
+  expand: svg(<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />),
   kinds: kindIcons,
 };
 

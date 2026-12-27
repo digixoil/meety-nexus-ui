@@ -351,16 +351,86 @@
 }
 
 /* Room above and below a code block, though not at the edges of its message. */
-.mn-format-block.mn-format-codeblock {
+.mn-format-block:is(.mn-format-codeblock, .mn-format-codeframe) {
   margin-block: 0.6em;
 }
 
-.mn-format-block.mn-format-codeblock:first-child {
+.mn-format-block:is(.mn-format-codeblock, .mn-format-codeframe):first-child {
   margin-top: 0;
 }
 
-.mn-format-block.mn-format-codeblock:last-child {
+.mn-format-block:is(.mn-format-codeblock, .mn-format-codeframe):last-child {
   margin-bottom: 0;
+}
+
+/* A code block that opens larger: a click on it, or the button in its corner. */
+.mn-format-codeframe {
+  position: relative;
+}
+
+.mn-format-codeframe .mn-format-codeblock {
+  padding-inline-end: 40px; /* The button covers no code. */
+  cursor: zoom-in;
+}
+
+/* Longer than codeLinesShown (12): the first lines, fading out under a button for all of them. */
+.mn-format-codeframe-long .mn-format-codeblock {
+  max-height: calc(12lh + 20px);
+  overflow-y: hidden;
+}
+
+.mn-format-codemore {
+  position: absolute;
+  inset-inline: 1px;
+  bottom: 1px;
+  padding: 2.2lh 12px 8px;
+  border-end-start-radius: var(--mn-radius-sm);
+  border-end-end-radius: var(--mn-radius-sm);
+  background: linear-gradient(to bottom, transparent, var(--mn-code) 65%);
+  color: var(--mn-on-code);
+  font-size: 0.85em;
+  font-weight: 650;
+  text-align: start;
+}
+
+.mn-format-codemore:hover {
+  text-decoration: underline;
+}
+
+.mn-format-codeopen {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--mn-radius-xs);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--mn-on-code);
+  opacity: 0;
+  transition: opacity 120ms var(--mn-ease-standard);
+}
+
+.mn-format-codeopen svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mn-format-codeframe:hover .mn-format-codeopen,
+.mn-format-codeopen:focus-visible {
+  opacity: 1;
+}
+
+.mn-format-codeopen:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* Without a pointer that hovers, the button is always there. */
+@media (hover: none) {
+  .mn-format-codeopen {
+    opacity: 1;
+  }
 }
 
 .mn-format-quote {

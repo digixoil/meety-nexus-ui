@@ -17,6 +17,8 @@ export type {
 } from './components/Attachments.tsx';
 export { FileViewer } from './components/FileViewer.tsx';
 export type { FileViewerProps, ViewedFile } from './components/FileViewer.tsx';
+export { CodeViewer } from './components/CodeViewer.tsx';
+export type { CodeViewerProps, ViewedCode } from './components/CodeViewer.tsx';
 export { AppShell, NavItem, NavRail, TopBar } from './components/AppShell.tsx';
 export type { AppShellProps, NavItemProps } from './components/AppShell.tsx';
 export { Avatar } from './components/Avatar.tsx';
@@ -55,7 +57,7 @@ export {
   toggleFormat,
 } from './components/textEditing.ts';
 export type { FormatKind, TextEdit } from './components/textEditing.ts';
-export { MessageText } from './components/MessageText.tsx';
+export { codeLinesShown, MessageText } from './components/MessageText.tsx';
 export type { MessageTextProps } from './components/MessageText.tsx';
 export { parseMessage, plainMessage } from './components/messageMarkup.ts';
 export { splitMentions } from './components/messageMentions.ts';

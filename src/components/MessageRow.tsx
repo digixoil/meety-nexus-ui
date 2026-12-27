@@ -128,7 +128,7 @@ export function MessageRow({
 
 /** What does something of its own when tapped: tapping it does not choose the message. */
 const interactive =
-  'a, button, input, select, textarea, label, summary, [role="button"], .mn-message-overlay';
+  'a, button, input, select, textarea, label, summary, [role="button"], .mn-message-overlay, .mn-format-codeframe';
 
 /** Below the actions; above them if it would leave the scrolling messages at the bottom. */
 function MessageOverlay({ children }: { children: ReactNode }) {

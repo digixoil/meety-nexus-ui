@@ -11,6 +11,8 @@ import {
   MessageAction,
   MessageRow,
   MessageText,
+  CodeViewer,
+  type ViewedCode,
   useSidebarFold,
 } from '../src/index.ts';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
@@ -40,15 +42,17 @@ const longCode = `\`\`\`ts\n${Array.from(
 ).join('\n')}\n\`\`\``;
 
 function ListTop() {
-  const { folded, toggle } = useSidebarFold();
+  const { folded, foldable, toggle } = useSidebarFold();
   return (
     <div style={{ display: 'flex', justifyContent: folded ? 'center' : 'space-between' }}>
       {!folded && <ListHeader>Messages</ListHeader>}
-      <IconButton
-        label={folded ? 'Unfold the list' : 'Fold the list'}
-        icon={folded ? <PanelLeftOpen /> : <PanelLeftClose />}
-        onClick={toggle}
-      />
+      {foldable && (
+        <IconButton
+          label={folded ? 'Unfold the list' : 'Fold the list'}
+          icon={folded ? <PanelLeftOpen /> : <PanelLeftClose />}
+          onClick={toggle}
+        />
+      )}
     </div>
   );
 }
@@ -57,6 +61,7 @@ function ListTop() {
 export function ChatPage({ onNote }: { onNote: (line: string) => void }) {
   const [open, setOpen] = useState('c2');
   const [picking, setPicking] = useState<string | null>(null);
+  const [code, setCode] = useState<ViewedCode | null>(null);
   const row = (id: string, text: string) => (
     <MessageRow
       key={id}
@@ -83,38 +88,48 @@ export function ChatPage({ onNote }: { onNote: (line: string) => void }) {
         )
       }
     >
-      <MessageText text={text} />
+      <MessageText text={text} onOpenCode={setCode} />
     </MessageRow>
   );
   return (
-    <ChatLayout
-      sidebarLabel="Conversations"
-      shown="main"
-      sidebar={
-        <>
-          <ListTop />
-          <ListHeader>Channels</ListHeader>
-          {conversations.map((item) => (
-            <ConversationItem
-              key={item.id}
-              title={item.title}
-              preview={item.preview}
-              time="10:00"
-              unread={item.unread}
-              live={item.id === 'c1' ? { icon: <HuddleMark />, label: 'Huddle now' } : undefined}
-              selected={item.id === open}
-              avatars={<Avatar name={item.title} toneKey={item.id} size="small" />}
-              onSelect={() => setOpen(item.id)}
-            />
-          ))}
-        </>
-      }
-      main={
-        <ChatPane label="Conversation" header={<h2>#builds-and-releases</h2>} endKey="m2">
-          {row('m1', 'The configuration:')}
-          {row('m2', longCode)}
-        </ChatPane>
-      }
-    />
+    <>
+      <CodeViewer
+        code={code}
+        onClose={() => setCode(null)}
+        onCopy={(copied) => {
+          onNote(`copied ${copied.split('\n').length} lines`);
+          return Promise.resolve();
+        }}
+      />
+      <ChatLayout
+        sidebarLabel="Conversations"
+        shown="main"
+        sidebar={
+          <>
+            <ListTop />
+            <ListHeader>Channels</ListHeader>
+            {conversations.map((item) => (
+              <ConversationItem
+                key={item.id}
+                title={item.title}
+                preview={item.preview}
+                time="10:00"
+                unread={item.unread}
+                live={item.id === 'c1' ? { icon: <HuddleMark />, label: 'Huddle now' } : undefined}
+                selected={item.id === open}
+                avatars={<Avatar name={item.title} toneKey={item.id} size="small" />}
+                onSelect={() => setOpen(item.id)}
+              />
+            ))}
+          </>
+        }
+        main={
+          <ChatPane label="Conversation" header={<h2>#builds-and-releases</h2>} endKey="m2">
+            {row('m1', 'The configuration:')}
+            {row('m2', `The build:\n${longCode}`)}
+          </ChatPane>
+        }
+      />
+    </>
   );
 }
