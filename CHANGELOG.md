@@ -6,6 +6,11 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-28
+
+Writing messages gets help: names to mention, a box for code and closing markers. Links can show a preview, files more
+kinds, and text files open as code. Code blocks follow the theme.
+
 ### Added
 
 - `Composer`: `suggestMentions` lists people to mention after an `@` that begins a word and one letter or more: the
@@ -22,6 +27,8 @@ of the API, also when the types stay the same.
 - `LinkPreview`: the site, title, description and picture of a linked page under a message, as text, with an optional
   button to remove it.
 - `AttachmentKind`: `text`, `code`, `pdf`, `spreadsheet` and `presentation`, each with its own icon.
+- `CodeViewer`: `ViewedCode` takes `name` and `downloadHref`, so a text file opens as code under its own name and
+  downloads as the file itself.
 - Tokens `--mn-viewer-code` and `--mn-on-viewer-code` for the code viewer.
 - Playground and browser check: the suggestions (with an accessibility scan), the box for code, a link preview, the new
   file kinds, and the colour of code blocks in both themes.
@@ -30,6 +37,9 @@ of the API, also when the types stay the same.
 
 - Code blocks in messages follow the theme: white in the light theme, black in the dark one (`--mn-code`,
   `--mn-on-code`, `--mn-code-border`); the code viewer stays dark in both, as the file viewer around it.
+- `editingKeyDown` also pairs and wraps markers (`typedMarker`), so every message field, such as an edit, does what the
+  composer does.
+- The CI and release workflows tell a Nexus channel how they ended, with the secret `NEXUS_NOTIFICATION_URL`.
 
 ## [0.13.0] - 2026-12-27
 
