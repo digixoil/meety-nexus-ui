@@ -3,7 +3,18 @@ import { bareButton, cx, focusRing } from '../classes.ts';
 import { Button } from './Button.tsx';
 
 /** Chooses the icon of a file. */
-export type AttachmentKind = 'image' | 'video' | 'audio' | 'document' | 'archive' | 'file';
+export type AttachmentKind =
+  | 'image'
+  | 'video'
+  | 'audio'
+  | 'document'
+  | 'text'
+  | 'code'
+  | 'pdf'
+  | 'spreadsheet'
+  | 'presentation'
+  | 'archive'
+  | 'file';
 
 /**
  * `ready`: it can be opened. `uploading`: on its way, with `progress`. `failed`: not uploaded,
@@ -418,6 +429,46 @@ export const kindIcons: Record<AttachmentKind, ReactNode> = {
       {sheet}
       {fold}
       <path d="M8 13h8M8 17h6" />
+    </>,
+  ),
+  /** Lines of plain text. */
+  text: svg(
+    <>
+      {sheet}
+      {fold}
+      <path d="M8 12h8M8 15h8M8 18h5" />
+    </>,
+  ),
+  /** Angle brackets: source code and data such as JSON. */
+  code: svg(
+    <>
+      {sheet}
+      {fold}
+      <path d="m10 12.5-2.5 2.5 2.5 2.5M14 12.5l2.5 2.5-2.5 2.5" />
+    </>,
+  ),
+  /** A band across the sheet, as on a printed form. */
+  pdf: svg(
+    <>
+      {sheet}
+      {fold}
+      <rect x="7" y="13" width="10" height="5" rx="1" />
+    </>,
+  ),
+  /** A grid of cells. */
+  spreadsheet: svg(
+    <>
+      {sheet}
+      {fold}
+      <path d="M8 12h8v7H8zM8 15.5h8M12 12v7" />
+    </>,
+  ),
+  /** A screen on a stand. */
+  presentation: svg(
+    <>
+      {sheet}
+      {fold}
+      <path d="M8 12h8v5H8zM12 17v2" />
     </>,
   ),
   image: svg(

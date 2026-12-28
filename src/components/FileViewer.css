@@ -179,8 +179,8 @@
   overflow: auto;
   border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: var(--mn-radius-sm);
-  background: var(--mn-code);
-  color: var(--mn-on-code);
+  background: var(--mn-viewer-code);
+  color: var(--mn-on-viewer-code);
   color-scheme: dark;
   font-family: var(--mn-font-mono);
   font-size: calc(13px * var(--mn-font-scale, 1));

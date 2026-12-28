@@ -6,6 +6,31 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Added
+
+- `Composer`: `suggestMentions` lists people to mention after an `@` that begins a word and one letter or more: the
+  arrow keys choose, Enter or Tab inserts the name with a space after it, Escape closes the list. The field is then a
+  combobox with the list as its popup.
+- `Composer`: a code fence alone on its line (` ``` ` or ` ``` ` with a language) and Enter open a box for
+  code below the text, with the language as a field of its own: Enter starts a new line there, Tab indents, Ctrl or ⌘
+  with Enter sends, Escape goes back to the text, Backspace in the empty box removes it. It is sent as a fenced code
+  block after the text; a draft ending in one opens with the box again. `codeLabel`, `languageLabel`,
+  `removeCodeLabel`.
+- `Composer`: typing `**`, `__` or `~~` adds the closing pair after the caret, and typing over a closing marker steps
+  past it; with a selection, `*`, `_`, `~` or a backtick wraps it. The rules are `typedMarker`, `mentionAt`,
+  `chooseMention`, `fenceAt`, `withCode` and `splitCode`, for other fields too.
+- `LinkPreview`: the site, title, description and picture of a linked page under a message, as text, with an optional
+  button to remove it.
+- `AttachmentKind`: `text`, `code`, `pdf`, `spreadsheet` and `presentation`, each with its own icon.
+- Tokens `--mn-viewer-code` and `--mn-on-viewer-code` for the code viewer.
+- Playground and browser check: the suggestions (with an accessibility scan), the box for code, a link preview, the new
+  file kinds, and the colour of code blocks in both themes.
+
+### Changed
+
+- Code blocks in messages follow the theme: white in the light theme, black in the dark one (`--mn-code`,
+  `--mn-on-code`, `--mn-code-border`); the code viewer stays dark in both, as the file viewer around it.
+
 ## [0.13.0] - 2026-12-27
 
 ### Added

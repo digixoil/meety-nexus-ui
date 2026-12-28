@@ -32,7 +32,9 @@ export type { SidebarFold } from './components/sidebarFold.ts';
 export { AttachButtons } from './components/AttachButtons.tsx';
 export type { AttachButtonsProps } from './components/AttachButtons.tsx';
 export { Composer } from './components/Composer.tsx';
-export type { ComposerProps } from './components/Composer.tsx';
+export type { ComposerProps, MentionSuggestion } from './components/Composer.tsx';
+export { LinkPreview } from './components/LinkPreview.tsx';
+export type { LinkPreviewProps } from './components/LinkPreview.tsx';
 export { AvatarStack, ConversationItem } from './components/ConversationItem.tsx';
 export type { AvatarStackProps, ConversationItemProps } from './components/ConversationItem.tsx';
 export {
@@ -49,14 +51,20 @@ export type {
 } from './components/MessageRow.tsx';
 export {
   applyEdit,
+  chooseMention,
   continueList,
   editingKeyDown,
   editingPaste,
+  fenceAt,
   linkSelection,
+  mentionAt,
   shortcutFormat,
+  splitCode,
   toggleFormat,
+  typedMarker,
+  withCode,
 } from './components/textEditing.ts';
-export type { FormatKind, TextEdit } from './components/textEditing.ts';
+export type { FormatKind, MentionQuery, TextEdit } from './components/textEditing.ts';
 export { codeLinesShown, MessageText } from './components/MessageText.tsx';
 export type { MessageTextProps } from './components/MessageText.tsx';
 export { parseMessage, plainMessage } from './components/messageMarkup.ts';

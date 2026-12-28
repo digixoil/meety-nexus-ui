@@ -343,7 +343,6 @@
   border-radius: var(--mn-radius-sm);
   background: var(--mn-code);
   color: var(--mn-on-code);
-  color-scheme: dark; /* Its scroll bars too. */
   font-family: var(--mn-font-mono);
   font-size: 0.9em;
   white-space: pre;
@@ -406,7 +405,7 @@
   width: 28px;
   height: 28px;
   border-radius: var(--mn-radius-xs);
-  background: rgb(255 255 255 / 0.08);
+  background: color-mix(in srgb, var(--mn-on-code) 8%, transparent);
   color: var(--mn-on-code);
   opacity: 0;
   transition: opacity 120ms var(--mn-ease-standard);
@@ -656,6 +655,7 @@
   border: 1px solid var(--mn-border);
   border-radius: 10px;
   background: var(--mn-surface);
+  position: relative;
 }
 
 .mn-composer:focus-within {
@@ -680,6 +680,109 @@
 
 .mn-composer textarea::placeholder {
   color: var(--mn-muted);
+}
+
+/* The text field and, below it, the box for code. */
+.mn-composer-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mn-composer-fields > textarea {
+  flex: none;
+}
+
+.mn-composer-coding .mn-composer-fields {
+  padding-bottom: 2px;
+}
+
+.mn-composer-code {
+  overflow: hidden;
+  border: 1px solid var(--mn-code-border);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-code);
+  color: var(--mn-on-code);
+}
+
+.mn-composer-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 0 10px;
+  color: var(--mn-on-code);
+}
+
+.mn-composer-code-language {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--mn-font-mono);
+  font-size: 0.8em;
+}
+
+.mn-composer-code-language::placeholder {
+  color: color-mix(in srgb, var(--mn-on-code) 55%, transparent);
+}
+
+.mn-composer .mn-composer-code-text {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  padding: 4px 10px 8px;
+  color: var(--mn-on-code);
+  font-family: var(--mn-font-mono);
+  font-size: calc(0.9em * var(--mn-message-scale, 1));
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+
+/* People to mention, above the composer while a name is typed after @. */
+.mn-composer-suggestions {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--mn-border);
+  border-radius: 10px;
+  background: var(--mn-surface);
+  box-shadow: 0 8px 24px rgb(5 14 18 / 0.18);
+}
+
+.mn-composer-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mn-composer-suggestion-active {
+  background: var(--mn-selected);
+}
+
+.mn-composer-suggestion-name {
+  font-weight: 650;
+}
+
+.mn-composer-suggestion-label {
+  overflow: hidden;
+  color: var(--mn-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The list of conversations */
@@ -830,4 +933,111 @@
   color: var(--mn-muted);
   font-size: calc(10px * var(--mn-font-scale, 1));
   font-weight: 800;
+}
+
+/* A preview of a linked page under a message. */
+.mn-linkpreview {
+  position: relative;
+  max-width: 520px;
+  margin-top: 6px;
+}
+
+.mn-linkpreview-card {
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+  padding: 10px 12px;
+  border: 1px solid var(--mn-border);
+  border-inline-start: 3px solid var(--mn-accent);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-raised);
+  color: var(--mn-text);
+  text-decoration: none;
+}
+
+.mn-linkpreview-card:hover {
+  background: var(--mn-hover);
+}
+
+.mn-linkpreview-wide .mn-linkpreview-card {
+  flex-direction: column;
+}
+
+.mn-linkpreview-image {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--mn-radius-xs);
+  background: var(--mn-hover);
+  object-fit: cover;
+}
+
+.mn-linkpreview-wide .mn-linkpreview-image {
+  order: 2;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+
+.mn-linkpreview-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mn-linkpreview-site {
+  overflow: hidden;
+  color: var(--mn-muted);
+  font-size: 0.8em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mn-linkpreview-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--mn-accent);
+  font-weight: 650;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.mn-linkpreview-description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--mn-muted);
+  font-size: 0.9em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.mn-linkpreview-remove {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--mn-radius-xs);
+  background: var(--mn-surface);
+  color: var(--mn-muted);
+  opacity: 0;
+}
+
+.mn-linkpreview:hover .mn-linkpreview-remove,
+.mn-linkpreview-remove:focus-visible {
+  opacity: 1;
+}
+
+.mn-linkpreview-remove svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (hover: none) {
+  .mn-linkpreview-remove {
+    opacity: 1;
+  }
 }

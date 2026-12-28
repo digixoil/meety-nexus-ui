@@ -361,6 +361,43 @@ try {
     );
   }
 
+  // The composer: people to mention after @ and a letter, a box for code after a fence and Enter.
+  await page.getByRole('combobox', { name: 'Theme' }).selectOption('light');
+  const writing = page.getByRole('combobox', { name: 'New message' });
+  await writing.fill('');
+  await writing.pressSequentially('Hi @b');
+  const suggested = page.getByRole('listbox', { name: 'People to mention' });
+  check(
+    'composer: @ and a letter list the people to mention',
+    (await suggested.isVisible()) && (await suggested.getByRole('option').count()) === 1,
+  );
+  {
+    const { violations: found } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .include('.mn-composer')
+      .analyze();
+    check(
+      'axe composer with suggestions: no violation of WCAG A and AA',
+      found.length === 0,
+      found.map(({ id, nodes }) => `${id} ×${nodes.length}`).join('; '),
+    );
+  }
+  await writing.press('Enter');
+  check('composer: Enter takes the suggestion', (await writing.inputValue()) === 'Hi @bob ');
+  await writing.press('Shift+Enter');
+  await writing.pressSequentially('```sh');
+  await writing.press('Enter');
+  const codeBox = page.getByRole('textbox', { name: 'Code', exact: true });
+  check('composer: a fence and Enter open the box for code', await codeBox.isVisible());
+  await codeBox.pressSequentially('npm ci');
+  if (process.env.BROWSER_CHECK_SHOTS) {
+    await page
+      .locator('.mn-composer')
+      .screenshot({ path: `${process.env.BROWSER_CHECK_SHOTS}/composer-code.png` });
+  }
+  await page.getByRole('button', { name: 'Remove code' }).click();
+  await writing.fill('');
+
   // Messages: the rail fits its labels; the list resizes, folds and unfolds; long code scrolls in its block.
   const cut = await page
     .locator('.mn-nav-item')
@@ -442,6 +479,15 @@ try {
   );
   for (const theme of ['light', 'dark']) {
     await page.getByRole('combobox', { name: 'Theme' }).selectOption(theme);
+    const shade = await page
+      .locator('.mn-format-codeblock')
+      .first()
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+    check(
+      `code (${theme}): white in the light theme, black in the dark one`,
+      shade === (theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)'),
+      shade,
+    );
     if (process.env.BROWSER_CHECK_SHOTS) {
       // The message with the block, so that the room around it shows too.
       await page

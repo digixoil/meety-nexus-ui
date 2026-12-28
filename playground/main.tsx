@@ -14,6 +14,7 @@ import {
 import {
   AppShell,
   AttachmentCard,
+  LinkPreview,
   AttachmentList,
   Composer,
   ImageAttachment,
@@ -286,7 +287,31 @@ function Gallery() {
                       <AttachmentCard
                         name="Plan for the year.pdf"
                         detail="2.4 MB"
-                        kind="document"
+                        kind="pdf"
+                        href={samplePicture}
+                      />
+                      <AttachmentCard
+                        name="settings.json"
+                        detail="3 kB"
+                        kind="code"
+                        href={samplePicture}
+                      />
+                      <AttachmentCard
+                        name="notes.txt"
+                        detail="1 kB"
+                        kind="text"
+                        href={samplePicture}
+                      />
+                      <AttachmentCard
+                        name="Budget.xlsx"
+                        detail="20 kB"
+                        kind="spreadsheet"
+                        href={samplePicture}
+                      />
+                      <AttachmentCard
+                        name="Talk.pptx"
+                        detail="3 MB"
+                        kind="presentation"
                         href={samplePicture}
                       />
                       <AttachmentCard
@@ -315,8 +340,23 @@ function Gallery() {
                       onIndex={setViewed}
                       onClose={() => setViewed(null)}
                     />
+                    <LinkPreview
+                      href="https://example.org/article"
+                      site="Example"
+                      title="A page with a preview"
+                      description="Its title, description and picture, fetched by the server."
+                      image={widePicture}
+                      imageWidth={1200}
+                      imageHeight={630}
+                    />
                     <Composer
                       label="New message"
+                      suggestMentions={(query) =>
+                        [
+                          { name: 'bob', label: 'Bob Lindqvist' },
+                          { name: 'carla', label: 'Carla Rossi' },
+                        ].filter(({ name }) => name.startsWith(query.toLowerCase()))
+                      }
                       onSend={() => setFiles([])}
                       onAttach={(chosen) =>
                         setFiles((was) => [...was, ...chosen.map(({ name }) => name)])

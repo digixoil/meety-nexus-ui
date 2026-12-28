@@ -173,3 +173,125 @@ export function editingPaste(
   applyEdit(field, edit, setText);
   return true;
 }
+
+/** The markers that close by themselves when typed twice, and wrap a selection when typed once. */
+const pairs = ['*', '_', '~'] as const;
+const wrappers = ['*', '_', '~', '`'] as const;
+
+/**
+ * A marker typed into a message field. With a selection, `*`, `_`, `~` or a backtick wraps it. Without
+ * one, the second `*`, `_` or `~` of a pair adds the closing pair after the caret (`**|**`), and a
+ * marker typed right before the same marker steps over it, so typing the closing pair by hand gives
+ * no extra one. @returns `null` where the key is typed as usual.
+ */
+export function typedMarker(
+  text: string,
+  start: number,
+  end: number,
+  key: string,
+): TextEdit | null {
+  if (start !== end) {
+    if (!(wrappers as readonly string[]).includes(key)) return null;
+    const chosen = text.slice(start, end);
+    return {
+      from: start,
+      to: end,
+      insert: `${key}${chosen}${key}`,
+      selection: [start + 1, end + 1],
+    };
+  }
+  if (!(pairs as readonly string[]).includes(key)) return null;
+  const before = text[start - 1];
+  const after = text[start];
+  if (after === key && before !== undefined && before !== key && !/\s/u.test(before)) {
+    return { from: start, to: start, insert: '', selection: [start + 1, start + 1] };
+  }
+  if (after === key && before === key) {
+    return { from: start, to: start, insert: '', selection: [start + 1, start + 1] };
+  }
+  const twoBefore = text[start - 2];
+  const opens = twoBefore === undefined || /\s/u.test(twoBefore);
+  if (before === key && opens && text.slice(start, start + 2) !== `${key}${key}`) {
+    return {
+      from: start,
+      to: start,
+      insert: `${key}${key}${key}`,
+      selection: [start + 1, start + 1],
+    };
+  }
+  return null;
+}
+
+/** The name being typed after `@`: one that begins a word, with at least one letter. */
+export interface MentionQuery {
+  /** Where the `@` is. */
+  from: number;
+  /** What follows it up to the caret. */
+  query: string;
+}
+
+const mentionTyped = /(?:^|\s)@([A-Za-z0-9][A-Za-z0-9._-]{0,31})$/u;
+
+/** The mention being typed at the caret, for suggestions; `null` if none, or inside code. */
+export function mentionAt(text: string, caret: number): MentionQuery | null {
+  const lineStart = text.lastIndexOf('\n', caret - 1) + 1;
+  const line = text.slice(lineStart, caret);
+  const match = mentionTyped.exec(line);
+  if (!match) return null;
+  const query = match[1] ?? '';
+  if ((line.match(/`/gu)?.length ?? 0) % 2 === 1) return null;
+  return { from: caret - query.length - 1, query };
+}
+
+/** Puts a chosen name in place of the typed one, with a space after it. */
+export function chooseMention(
+  text: string,
+  caret: number,
+  at: MentionQuery,
+  name: string,
+): TextEdit {
+  const following = text[caret];
+  const insert = following === undefined || !/\s/u.test(following) ? `@${name} ` : `@${name}`;
+  const after = at.from + insert.length + (insert.endsWith(' ') ? 0 : 1);
+  return { from: at.from, to: caret, insert, selection: [after, after] };
+}
+
+const fenceTyped = /^\s*(`{3,}|~{3,})([\p{L}\p{N}_+#.-]*)$/u;
+
+/**
+ * A code fence that the line before the caret holds alone, such as ```` ```ts ````: Enter there opens
+ * a box for code. @returns where the fence begins and its language, or `null`.
+ */
+export function fenceAt(text: string, caret: number): { from: number; language: string } | null {
+  const lineStart = text.lastIndexOf('\n', caret - 1) + 1;
+  const lineEnd = text.indexOf('\n', caret);
+  if (text.slice(caret, lineEnd === -1 ? text.length : lineEnd).trim() !== '') return null;
+  const match = fenceTyped.exec(text.slice(lineStart, caret));
+  if (!match) return null;
+  const opened = text
+    .slice(0, lineStart)
+    .split('\n')
+    .filter((l) => /^\s*(`{3,}|~{3,})/u.test(l)).length;
+  if (opened % 2 === 1) return null;
+  return { from: lineStart, language: match[2] ?? '' };
+}
+
+/** A message of a text and a code block after it, as `MessageText` reads it. */
+export function withCode(text: string, code: string, language: string): string {
+  const body = code.replace(/\s+$/u, '');
+  if (body === '') return text;
+  const fence = /^\s*```/mu.test(body) ? '~~~' : '```';
+  const head = text.replace(/\s+$/u, '');
+  return `${head}${head ? '\n' : ''}${fence}${language}\n${body}\n${fence}`;
+}
+
+/** The opposite of `withCode`: a message whose last block is a fenced code block, taken apart. */
+export function splitCode(
+  message: string,
+): { text: string; code: string; language: string } | null {
+  const match = /(?:^|\n)(`{3}|~{3})([\p{L}\p{N}_+#.-]*)\n([\s\S]*?)\n\1$/u.exec(message);
+  if (!match) return null;
+  const text = message.slice(0, match.index);
+  if ((text.match(/^\s*(`{3,}|~{3,})/gmu)?.length ?? 0) % 2 === 1) return null;
+  return { text, code: match[3] ?? '', language: match[2] ?? '' };
+}
