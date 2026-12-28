@@ -138,7 +138,8 @@ export function shortcutFormat(event: {
 }
 
 /**
- * The keys of a message field: formatting shortcuts, and Shift+Enter in a list. @returns whether it
+ * The keys of a message field: formatting shortcuts, Shift+Enter in a list, and markers that pair or
+ * wrap the selection (see `typedMarker`). @returns whether it
  * handled the key; then the caller does nothing more with it.
  */
 export function editingKeyDown(
@@ -149,11 +150,14 @@ export function editingKeyDown(
   if (event.nativeEvent.isComposing) return false;
   const { value, selectionStart: start, selectionEnd: end } = field;
   const kind = shortcutFormat(event);
+  const plainKey = !event.ctrlKey && !event.metaKey && !event.altKey && event.key.length === 1;
   const edit = kind
     ? toggleFormat(value, start, end, kind)
     : event.key === 'Enter' && event.shiftKey && !event.ctrlKey && !event.metaKey
       ? continueList(value, start, end)
-      : null;
+      : plainKey
+        ? typedMarker(value, start, end, event.key)
+        : null;
   if (!edit) return false;
   event.preventDefault();
   applyEdit(field, edit, setText);

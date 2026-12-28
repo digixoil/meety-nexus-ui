@@ -20,7 +20,6 @@ import {
   fenceAt,
   mentionAt,
   splitCode,
-  typedMarker,
   withCode,
   type MentionQuery,
 } from './textEditing.ts';
@@ -285,19 +284,6 @@ export function Composer({
       if (fence && element.selectionStart === element.selectionEnd) {
         event.preventDefault();
         openCode(element, fence);
-        return;
-      }
-    }
-    if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.length === 1) {
-      const edit = typedMarker(
-        element.value,
-        element.selectionStart,
-        element.selectionEnd,
-        event.key,
-      );
-      if (edit) {
-        event.preventDefault();
-        applyEdit(element, edit, setText);
         return;
       }
     }

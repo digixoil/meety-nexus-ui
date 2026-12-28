@@ -6,6 +6,10 @@ import { viewerIcons } from './Attachments.tsx';
 export interface ViewedCode {
   text: string;
   language?: string;
+  /** For a text file: its name, shown as the title and given to the download. */
+  name?: string;
+  /** For a text file: where the file itself is downloaded from, instead of the text shown. */
+  downloadHref?: string;
 }
 
 export interface CodeViewerProps {
@@ -80,12 +84,19 @@ export function CodeViewer({
   const language = languageName(code.language);
   // The text itself, as a file, made when asked for: its address lives only for the download.
   const download = () => {
+    if (code.downloadHref) {
+      const link = document.createElement('a');
+      link.href = code.downloadHref;
+      link.download = code.name ?? '';
+      link.click();
+      return;
+    }
     const address = URL.createObjectURL(
       new Blob([code.text], { type: 'text/plain;charset=utf-8' }),
     );
     const link = document.createElement('a');
     link.href = address;
-    link.download = `code.${extension(code.language)}`;
+    link.download = code.name ?? `code.${extension(code.language)}`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(address), 1_000);
   };
@@ -99,7 +110,7 @@ export function CodeViewer({
     <dialog
       ref={dialog}
       className="mn-root mn-viewer mn-codeviewer"
-      aria-label={language ?? label}
+      aria-label={code.name ?? language ?? label}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -107,8 +118,9 @@ export function CodeViewer({
     >
       <header className="mn-viewer-bar">
         <span className="mn-viewer-title">
-          <span className="mn-viewer-name">{language ?? label}</span>
+          <span className="mn-viewer-name">{code.name ?? language ?? label}</span>
           <span className="mn-viewer-detail">
+            {code.name && language ? `${language} · ` : ''}
             {linesLabel(lines.length)}
             {said && (
               <>

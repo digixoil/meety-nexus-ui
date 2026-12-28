@@ -102,3 +102,25 @@ test('Download saves the code as a file named after its language, and frees its 
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
+
+test('a text file shows its name and language, and downloads the file itself', () => {
+  const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  render(
+    <CodeViewer
+      code={{
+        text: '{\n  "a": 1\n}',
+        language: 'json',
+        name: 'settings.json',
+        downloadHref: '/files/1',
+      }}
+      onClose={() => {}}
+      onCopy={() => Promise.resolve()}
+    />,
+  );
+  const viewer = screen.getByRole('dialog', { name: 'settings.json' });
+  expect(viewer).toHaveTextContent('JSON · 3 lines');
+  fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+  const link = clicked.mock.contexts[0] as HTMLAnchorElement;
+  expect([link.getAttribute('href'), link.download]).toEqual(['/files/1', 'settings.json']);
+  clicked.mockRestore();
+});
