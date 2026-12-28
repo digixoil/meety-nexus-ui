@@ -177,6 +177,9 @@ Chromium under a strict CSP, finding elements by their `data-testid`; keep those
   release with `meety-labs-ui-X.Y.Z.tgz` and its SHA-256; the notes are the section of
   `CHANGELOG.md`. A version with a suffix (`0.1.0-rc.1`) becomes a pre-release. Nothing goes to the
   npm registry.
+- With the secret `NEXUS_NOTIFICATION_URL`, a webhook address of a Nexus channel, both GitHub
+  workflows post their outcome there once (`ci/notify.py`). The address is never printed, and a
+  message that cannot be sent fails nothing.
 
 To release: set `version` in `package.json`, `package-lock.json` and `src/version.ts`, rename
 `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`, commit, then tag `vX.Y.Z` and
