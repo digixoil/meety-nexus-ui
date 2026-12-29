@@ -106,13 +106,13 @@
   --mn-positive: #1f9e7e;
   --mn-favourite: #d7ac63;
   --mn-backdrop: rgb(5 14 18 / 0.55);
-  /* Code blocks in messages: white in the light theme, black in the dark one. */
-  --mn-code: #ffffff;
+  /* Code blocks in messages: a shade apart from the message around them, in either theme. */
+  --mn-code: #eef4f4;
   --mn-on-code: #173138;
   --mn-code-border: #d5e2e2;
-  /* The code viewer is dark in both themes, as the file viewer around it. */
-  --mn-viewer-code: #070c0e;
-  --mn-on-viewer-code: #e3edee;
+  /* The code viewer follows the theme: the code on the page colour, as a sheet. */
+  --mn-viewer-code: #ffffff;
+  --mn-on-viewer-code: #173138;
   --mn-tone-0: #28504d;
   --mn-on-tone-0: #b7f4df;
   --mn-tone-1: #514467;
@@ -141,9 +141,11 @@
     --mn-danger: #ff9e9a;
     --mn-danger-soft: #46292b;
     --mn-positive: #34c7a2;
-    --mn-code: #000000;
+    --mn-code: #1f3139;
     --mn-on-code: #e3edee;
-    --mn-code-border: #2c3e45;
+    --mn-code-border: #34484f;
+    --mn-viewer-code: #152229;
+    --mn-on-viewer-code: #e3edee;
     color-scheme: dark;
   }
 }

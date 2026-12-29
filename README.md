@@ -78,15 +78,15 @@ For people who need it larger (or smaller):
 Every value is a CSS variable with the prefix `--mn-`. Colours follow the theme; set them on a theme
 scope to adjust them:
 
-| Group              | Variables                                                                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Surfaces           | `--mn-canvas`, `--mn-chrome`, `--mn-surface`, `--mn-raised`, `--mn-hover`, `--mn-selected`, `--mn-backdrop`                                                              |
-| Text and lines     | `--mn-text`, `--mn-muted`, `--mn-border`                                                                                                                                 |
-| Code blocks        | `--mn-code`, `--mn-on-code`, `--mn-code-border` (white in the light theme, black in the dark one); the viewer's `--mn-viewer-code`, `--mn-on-viewer-code` (dark in both) |
-| Actions and states | `--mn-accent`, `--mn-on-accent`, `--mn-danger`, `--mn-danger-soft`, `--mn-positive`, `--mn-favourite`                                                                    |
-| Avatars            | `--mn-tone-0` … `--mn-tone-4`, `--mn-on-tone-0` … `--mn-on-tone-4`                                                                                                       |
-| Type               | `--mn-font-sans`, `--mn-font-mono`, `--mn-text-2xs` … `--mn-text-2xl`, `--mn-font-weight-medium` … `--mn-font-weight-black`                                              |
-| Shape              | `--mn-radius-xs` … `--mn-radius-3xl`, `--mn-shadow-overlay`, `--mn-ease-standard`                                                                                        |
+| Group              | Variables                                                                                                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces           | `--mn-canvas`, `--mn-chrome`, `--mn-surface`, `--mn-raised`, `--mn-hover`, `--mn-selected`, `--mn-backdrop`                                                                 |
+| Text and lines     | `--mn-text`, `--mn-muted`, `--mn-border`                                                                                                                                    |
+| Code blocks        | `--mn-code`, `--mn-on-code`, `--mn-code-border` (a shade apart from the message in either theme); the viewer's `--mn-viewer-code`, `--mn-on-viewer-code` (follow the theme) |
+| Actions and states | `--mn-accent`, `--mn-on-accent`, `--mn-danger`, `--mn-danger-soft`, `--mn-positive`, `--mn-favourite`                                                                       |
+| Avatars            | `--mn-tone-0` … `--mn-tone-4`, `--mn-on-tone-0` … `--mn-on-tone-4`                                                                                                          |
+| Type               | `--mn-font-sans`, `--mn-font-mono`, `--mn-text-2xs` … `--mn-text-2xl`, `--mn-font-weight-medium` … `--mn-font-weight-black`                                                 |
+| Shape              | `--mn-radius-xs` … `--mn-radius-3xl`, `--mn-shadow-overlay`, `--mn-ease-standard`                                                                                           |
 
 ### Living beside the application's styles
 

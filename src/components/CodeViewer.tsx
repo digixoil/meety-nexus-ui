@@ -37,8 +37,8 @@ export interface CodeViewerProps {
 const narrow = '(max-width: 640px)';
 
 /**
- * Shows a code block above the page, as `FileViewer` shows pictures: a native modal dialog, dark
- * whatever the theme, with line numbers that are not copied. Buttons copy the code, wrap long lines and
+ * Shows a code block above the page, as `FileViewer` shows pictures: a native modal dialog, in the
+ * colours of the theme, with line numbers that are not copied. Buttons copy the code, wrap long lines and
  * download it as a file named after its language. The focus returns to where it was.
  */
 export function CodeViewer({

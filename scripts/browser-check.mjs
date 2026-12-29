@@ -479,14 +479,34 @@ try {
   );
   for (const theme of ['light', 'dark']) {
     await page.getByRole('combobox', { name: 'Theme' }).selectOption(theme);
+    // The block and the first colour behind it, as relative luminance.
     const shade = await page
       .locator('.mn-format-codeblock')
       .first()
-      .evaluate((element) => getComputedStyle(element).backgroundColor);
+      .evaluate((element) => {
+        const light = (colour) => {
+          const [r, g, b] = colour.match(/[\d.]+/g).map(Number);
+          const linear = (c) =>
+            c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4;
+          return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+        };
+        let around = element.parentElement;
+        while (
+          around &&
+          /rgba\(.*, 0\)|transparent/.test(getComputedStyle(around).backgroundColor)
+        ) {
+          around = around.parentElement;
+        }
+        return {
+          code: light(getComputedStyle(element).backgroundColor),
+          around: light(getComputedStyle(around ?? document.body).backgroundColor),
+        };
+      });
     check(
-      `code (${theme}): white in the light theme, black in the dark one`,
-      shade === (theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)'),
-      shade,
+      `code (${theme}): a shade apart from the message, lighter than it in the dark theme`,
+      Math.abs(shade.code - shade.around) > 0.005 &&
+        (theme === 'light' || shade.code > shade.around),
+      JSON.stringify(shade),
     );
     if (process.env.BROWSER_CHECK_SHOTS) {
       // The message with the block, so that the room around it shows too.
@@ -555,6 +575,43 @@ try {
     (await codeView.count()) === 0 &&
       (await codeOpener.evaluate((element) => element === document.activeElement)),
   );
+  // The code viewer follows the theme, unlike the viewer of pictures.
+  for (const theme of ['light', 'dark']) {
+    await page.getByRole('combobox', { name: 'Theme' }).selectOption(theme);
+    await page.locator('.mn-message').last().hover();
+    await codeOpener.click();
+    const colours = await codeView.evaluate((element) => ({
+      frame: getComputedStyle(element).backgroundColor,
+      code: getComputedStyle(element.querySelector('pre')).backgroundColor,
+      text: getComputedStyle(element.querySelector('pre')).color,
+    }));
+    const dark = (colour) =>
+      colour
+        .match(/[\d.]+/g)
+        .slice(0, 3)
+        .reduce((sum, c) => sum + Number(c), 0) <
+      3 * 128;
+    check(
+      `code viewer (${theme}): frame and code follow the theme`,
+      dark(colours.frame) === (theme === 'dark') &&
+        dark(colours.code) === (theme === 'dark') &&
+        dark(colours.text) === (theme === 'light'),
+      JSON.stringify(colours),
+    );
+    if (theme === 'dark') {
+      const { violations: darkViewer } = await new AxeBuilder({ page })
+        .include('.mn-codeviewer')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      check(
+        'axe code viewer (dark): no violation of WCAG A and AA',
+        darkViewer.length === 0,
+        darkViewer.map(({ id, nodes }) => `${id} ×${nodes.length}`).join('; '),
+      );
+    }
+    await page.keyboard.press('Escape');
+  }
+  await page.getByRole('combobox', { name: 'Theme' }).selectOption('light');
 
   // A phone: the buttons are below the text; the picker of a long message opens where it is seen.
   const phone = await browser.newContext({

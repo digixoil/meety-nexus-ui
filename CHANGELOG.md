@@ -6,6 +6,13 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Changed
+
+- `CodeViewer` follows the theme, its frame and bar too: light in the light theme, dark in the dark one
+  (`--mn-viewer-code`, `--mn-on-viewer-code` now change with the theme). Pictures and videos stay dark.
+- Code blocks in messages are a shade apart from the message: a light grey in the light theme, lighter than the
+  message in the dark one (`--mn-code`, `--mn-code-border`).
+
 ## [0.14.0] - 2026-12-28
 
 Writing messages gets help: names to mention, a box for code and closing markers. Links can show a preview, files more

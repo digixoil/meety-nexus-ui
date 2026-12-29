@@ -1,4 +1,4 @@
-/* The file viewer: dark whatever the theme, over the whole window. */
+/* The file viewer: dark whatever the theme, over the whole window. The code viewer follows the theme (below). */
 
 .mn-viewer {
   width: 100%;
@@ -169,7 +169,26 @@
   }
 }
 
-/* The code viewer: the bar of the file viewer above the code, which scrolls both ways. */
+/* The code viewer: the bar of the file viewer above the code, which scrolls both ways. Unlike pictures, code
+   follows the theme: the frame takes the page's colours. */
+
+.mn-codeviewer {
+  background: var(--mn-canvas);
+  color: var(--mn-text);
+}
+
+.mn-codeviewer .mn-viewer-detail {
+  color: var(--mn-muted);
+}
+
+.mn-codeviewer .mn-file-action {
+  color: var(--mn-muted);
+}
+
+.mn-codeviewer .mn-file-action:hover {
+  background: var(--mn-hover);
+  color: var(--mn-text);
+}
 
 .mn-codeviewer-code {
   flex: 1;
@@ -177,11 +196,10 @@
   margin: 0 12px 12px;
   padding: 12px 0;
   overflow: auto;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid var(--mn-border);
   border-radius: var(--mn-radius-sm);
   background: var(--mn-viewer-code);
   color: var(--mn-on-viewer-code);
-  color-scheme: dark;
   font-family: var(--mn-font-mono);
   font-size: calc(13px * var(--mn-font-scale, 1));
   line-height: 1.55;
@@ -213,7 +231,7 @@
   display: inline-block;
   width: 2.5ch;
   margin-inline-end: 1ch;
-  color: rgb(227 237 238 / 0.4);
+  color: color-mix(in srgb, var(--mn-on-viewer-code) 40%, transparent);
   text-align: end;
   text-indent: 0;
   user-select: none;
