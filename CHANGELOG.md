@@ -6,6 +6,10 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-29
+
+Scroll bars in the colours of the theme, and a divider of the list that is easier to take hold of.
+
 ### Changed
 
 - Scroll bars follow the theme: in its colours, without arrows, inside `mn-root` and a theme scope (also the page's,
