@@ -6,6 +6,10 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-29
+
+Code follows the theme: in the viewer, and in messages a shade apart from the text.
+
 ### Changed
 
 - `CodeViewer` follows the theme, its frame and bar too: light in the light theme, dark in the dark one
