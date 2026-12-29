@@ -47,14 +47,15 @@
   grid-column: 3;
 }
 
-/* Over the border of the sidebar: drag it, or use the arrow keys; Enter or a double click folds. */
+/* Over the border of the sidebar: drag it, or use the arrow keys; Enter or a double click folds. 14 pixels to take
+   hold of, most of them beside the sidebar, so that its scroll bar stays free; the line is on the border. */
 .mn-chat-divider {
   grid-column: 1;
   grid-row: 2;
   justify-self: end;
   z-index: 2;
-  width: 9px;
-  margin-inline-end: -5px;
+  width: 14px;
+  margin-inline-end: -10px;
   cursor: col-resize;
   touch-action: none;
   outline: none;
@@ -65,7 +66,7 @@
   display: block;
   width: 3px;
   height: 100%;
-  margin-inline: auto;
+  margin-inline-start: 2px;
   border-radius: 2px;
   transition: background-color 120ms;
 }

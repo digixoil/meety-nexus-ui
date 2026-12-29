@@ -437,6 +437,22 @@ try {
   };
   const listWidth = () =>
     page.locator('.mn-chat-sidebar').evaluate((element) => element.getBoundingClientRect().width);
+  const hold = await page.locator('.mn-chat-divider').evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const side = element.parentElement.querySelector('.mn-chat-sidebar');
+    const edge = side.getBoundingClientRect().right;
+    return {
+      width: box.width,
+      overList: Math.round(edge - box.left),
+      thumb: getComputedStyle(side).scrollbarWidth,
+      colour: getComputedStyle(side).scrollbarColor,
+    };
+  });
+  check(
+    'list: the divider is 14 pixels to take hold of, 4 of them over the list; thin scroll bars in theme colours',
+    hold.width === 14 && hold.overList === 4 && hold.thumb === 'thin' && hold.colour !== 'auto',
+    JSON.stringify(hold),
+  );
   const before = await listWidth();
   await dragBy(100);
   const wider = await listWidth();

@@ -6,6 +6,13 @@ of the API, also when the types stay the same.
 
 ## [Unreleased]
 
+### Changed
+
+- Scroll bars follow the theme: in its colours, without arrows, inside `mn-root` and a theme scope (also the page's,
+  with the theme on the html element); thin on the elements of the components.
+- `ChatLayout`: the divider is 14 pixels to take hold of instead of 9, most of them beside the sidebar, so that its
+  scroll bar stays free.
+
 ## [0.14.1] - 2026-12-29
 
 Code follows the theme: in the viewer, and in messages a shade apart from the text.

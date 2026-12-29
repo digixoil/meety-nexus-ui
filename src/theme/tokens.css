@@ -165,3 +165,15 @@
   color: var(--mn-text); /* Not --mn-color-text: that is resolved on :root, in its theme. */
   accent-color: var(--mn-accent);
 }
+
+/* Scroll bars in the colours of the theme, without arrows: the colour is inherited by everything inside, also by the
+   application's own elements; on the html element too, for the scroll bar of the page. They are thin on the elements
+   of the components, which is not inherited. */
+.mn-root,
+[data-mn-theme] {
+  scrollbar-color: color-mix(in srgb, var(--mn-muted) 45%, transparent) transparent;
+}
+
+:where(.mn-root, [class^='mn-'], [class*=' mn-']) {
+  scrollbar-width: thin;
+}
